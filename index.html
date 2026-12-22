@@ -101,6 +101,26 @@
         .btn:active { opacity: 0.7; }
         .btn-add { background: var(--apple-blue); color: white; }
         .btn-update { background: var(--apple-orange); color: white; }
+        .btn-scan { background: #f2f8ff; color: var(--apple-blue); border: 1px solid #cce5ff; margin-top: 8px; }
+
+        /* ---- อ่านบิลด้วยกล้อง ---- */
+        .scan-box { max-width: 560px; max-height: 88vh; display: flex; flex-direction: column; }
+        .scan-list { overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; margin: 8px 0; }
+        .scan-row { border: 1px solid var(--apple-border); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
+        .scan-row.off { opacity: 0.5; }
+        .scan-row-top { display: flex; gap: 8px; align-items: center; }
+        .scan-row-top input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--apple-blue); flex: none; }
+        .scan-row select, .scan-row input[type="number"] { padding: 9px; border: 1px solid #d1d1d6; border-radius: 10px; font-size: 15px; background: #fafafa; }
+        .scan-row select { flex: 1; min-width: 0; }
+        .scan-row-calc { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 14px; }
+        .scan-row-calc input { width: 96px; }
+        .scan-row-calc .scan-sub { margin-left: auto; font-weight: 700; color: var(--apple-green); white-space: nowrap; }
+        .scan-read { font-size: 12px; color: var(--apple-subtext); margin-top: 6px; word-break: break-word; }
+        .scan-flag { font-size: 12px; color: #b25000; background: #fff4e5; border-radius: 8px; padding: 4px 8px; margin-top: 6px; }
+        .scan-badge { display: inline-block; font-size: 11px; font-weight: 700; color: #b25000; background: #fff4e5; border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
+        .scan-status { text-align: center; padding: 28px 8px; color: var(--apple-subtext); font-weight: 600; }
+        .scan-status .ic { width: 30px; height: 30px; display: block; margin: 0 auto 10px; }
+        .scan-error { color: var(--apple-red); }
         .btn-pay { background: var(--apple-green); color: white; font-size: 18px; padding: 16px; margin-top: 10px; box-shadow: 0 4px 14px rgba(52,199,89,0.3); }
 
         .cart-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
@@ -368,6 +388,8 @@
             </div>
 
             <button class="btn btn-add" type="button" onclick="triggerHaptic(); addToCart();"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>เพิ่มรายการลงบิล</button>
+            <button class="btn btn-scan" type="button" onclick="triggerHaptic(); openBillCamera();"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>ถ่ายรูปบิล ให้ระบบอ่านรายการ</button>
+            <input type="file" id="billCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="onBillPhotoPicked(this)">
 
             <div style="margin-top: 12px; max-height: 160px; overflow-y: auto; -webkit-overflow-scrolling: touch;">
                 <table class="cart-table">
@@ -534,6 +556,7 @@
         <div class="field" style="margin-bottom:8px;"><label>เตือนเงินในเก๊ะต่ำกว่า (บาท)</label><input type="number" id="cfgLow" step="any" inputmode="decimal"></div>
         <div class="field" style="margin-bottom:8px;"><label>เตือนบิลใหญ่เกินกว่า (บาท)</label><input type="number" id="cfgLarge" step="any" inputmode="decimal"></div>
         <div class="field" style="margin-bottom:8px;"><label>LINE Webhook URL (Make.com)</label><input type="text" id="cfgWebhook"></div>
+        <div class="field" style="margin-bottom:8px;"><label>รหัสร้านสำหรับอ่านบิลด้วยกล้อง (ตรงกับ POS_ACCESS_CODE ใน Supabase)</label><input type="password" id="cfgBillCode" autocomplete="off"></div>
         <div class="print-option-box" style="margin-top:0; margin-bottom:8px;">
             <input type="checkbox" id="cfgNotifyEverySale">
             <label for="cfgNotifyEverySale"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>แจ้งเตือนทุกบิลที่ขาย (ไม่ใช่แค่บิลใหญ่/เงินใกล้หมด)</label>
@@ -589,6 +612,25 @@
         <div class="field" style="margin-bottom:15px;"><label>หมายเหตุ</label><input type="text" id="stockMoveNote"></div>
         <button class="btn btn-add" onclick="saveStockMove()">บันทึก</button>
         <button class="btn" style="background:#e5e5ea; color:#3a3a3c; margin-top:6px;" onclick="closeStockMoveModal()">ยกเลิก</button>
+    </div>
+</div>
+
+<!-- Modal อ่านบิลด้วยกล้อง: ให้พนักงานตรวจ/แก้ก่อนเพิ่มลงบิลเสมอ -->
+<div class="modal" id="billScanModal">
+    <div class="modal-box scan-box">
+        <h3 style="margin:0;"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>ตรวจรายการจากรูปบิล</h3>
+        <div id="billScanBody" class="scan-list"></div>
+        <div id="billScanFooter" style="display:none;">
+            <div class="subtotal-box" style="margin-top:0;">
+                <span style="font-weight:600; color:var(--apple-subtext);" id="billScanCount">เลือก 0 รายการ</span>
+                <span class="subtotal-val" id="billScanTotal">0.00 ฿</span>
+            </div>
+            <button class="btn btn-add" type="button" onclick="triggerHaptic(); addBillScanToCart();"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>เพิ่มรายการที่เลือกลงบิล</button>
+        </div>
+        <div style="display:flex; gap:6px; margin-top:6px;">
+            <button class="btn" type="button" style="background:#f2f8ff; color:var(--apple-blue);" onclick="openBillCamera()"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>ถ่ายใหม่</button>
+            <button class="btn" type="button" style="background:#e5e5ea; color:#3a3a3c;" onclick="closeBillScan()">ปิด</button>
+        </div>
     </div>
 </div>
 
@@ -1473,6 +1515,228 @@
             tbody.appendChild(tr);
         });
         document.getElementById('grandTotal').innerText = total.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " ฿";
+    }
+
+
+    // ==========================================================================
+    // อ่านบิลด้วยกล้อง
+    // ==========================================================================
+    // รูปถูกย่อในเครื่องก่อน แล้วส่งไปฟังก์ชัน read-bill บน Supabase (เก็บ API key ของ AI ไว้ฝั่งเซิร์ฟเวอร์)
+    // ผลที่อ่านได้เป็นแค่ข้อเสนอ: พนักงานต้องตรวจ/แก้ แล้วกดเพิ่มลงบิลเอง
+    // ราคาใช้ "ราคาวันนี้" ของสินค้าในระบบเสมอ (เหมือนการกดเพิ่มเอง) ราคาที่เขียนในบิลใช้เตือนเมื่อไม่ตรงเท่านั้น
+    const BILL_READER_URL = 'https://gkwxgwkjwjuicovrptsg.supabase.co/functions/v1/read-bill';
+    const BILL_READER_TIMEOUT_MS = 120000;
+    let billScanRows = [];
+    let billScanBusy = false;
+    let billScanCtrl = null; // ใช้ยกเลิกตอนกดปิดระหว่างรอผล
+
+    function openBillCamera() {
+        if (billScanBusy) return;
+        if (!window.productList || !window.productList.length) return alert('ยังไม่มีรายการสินค้าในระบบ');
+        if (!((window.posConfig || {}).billReaderCode)) {
+            return alert('ยังไม่ได้ใส่รหัสร้านสำหรับอ่านบิล\nให้ผู้จัดการไปที่ หลังบ้าน > ตั้งค่าแจ้งเตือน แล้วใส่รหัสร้าน');
+        }
+        const input = document.getElementById('billCameraInput');
+        input.value = '';
+        input.click();
+    }
+
+    function onBillPhotoPicked(input) {
+        const file = input.files && input.files[0];
+        if (file) readBillPhoto(file);
+    }
+
+    // ย่อรูปให้ด้านยาวไม่เกิน maxSide แล้วแปลงเป็น JPEG base64 (ไม่มีส่วนหัว data:)
+    function shrinkBillImage(file, maxSide, quality) {
+        return new Promise((resolve, reject) => {
+            const url = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                try {
+                    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+                    const w = Math.max(1, Math.round(img.naturalWidth * scale));
+                    const h = Math.max(1, Math.round(img.naturalHeight * scale));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w; canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                    resolve(dataUrl.slice(dataUrl.indexOf(',') + 1));
+                } catch (e) { reject(e); } finally { URL.revokeObjectURL(url); }
+            };
+            img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('เปิดรูปไม่ได้')); };
+            img.src = url;
+        });
+    }
+
+    function findProductByName(name) {
+        const norm = s => String(s || '').replace(/\s+/g, '').toLowerCase();
+        const n = norm(name);
+        if (!n) return null;
+        return window.productList.find(p => norm(p.name) === n) || null;
+    }
+
+    function billScanStatus(html) {
+        document.getElementById('billScanFooter').style.display = 'none';
+        document.getElementById('billScanBody').innerHTML = '<div class="scan-status">' + html + '</div>';
+        document.getElementById('billScanModal').style.display = 'flex';
+    }
+
+    async function readBillPhoto(file) {
+        if (billScanBusy) return;
+        billScanBusy = true;
+        billScanRows = [];
+        billScanStatus(ic('loader', 'spin') + 'กำลังอ่านบิล… อาจใช้เวลาราว 10–40 วินาที');
+        const ctrl = new AbortController();
+        billScanCtrl = ctrl;
+        const timer = setTimeout(() => ctrl.abort(), BILL_READER_TIMEOUT_MS);
+        try {
+            const imageBase64 = await shrinkBillImage(file, 1600, 0.85);
+            const priceList = window.productList.map(p => ({ name: p.name, price: parseFloat(p.price) || 0 }));
+            const res = await fetch(BILL_READER_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-pos-code': (window.posConfig || {}).billReaderCode || '' },
+                body: JSON.stringify({ imageBase64, mediaType: 'image/jpeg', priceList }),
+                signal: ctrl.signal
+            });
+            let data = {};
+            try { data = await res.json(); } catch (e) { /* ไม่ใช่ JSON */ }
+            if (!res.ok) throw new Error(data.error || ('เซิร์ฟเวอร์ตอบกลับผิดปกติ (' + res.status + ')'));
+
+            billScanRows = (Array.isArray(data.items) ? data.items : []).map(it => {
+                const prod = findProductByName(it.name);
+                const kg = roundMoney(Math.max(0, Number(it.netKg) || 0));
+                return {
+                    include: !!prod && kg > 0,
+                    productId: prod ? String(prod.id) : '',
+                    kg,
+                    billPrice: Number(it.pricePerKg) || 0,
+                    writtenTotal: Number(it.writtenTotal) || 0,
+                    nameSource: it.nameSource || 'unknown',
+                    readText: String(it.readText || ''),
+                    note: String(it.note || '')
+                };
+            });
+            renderBillScan(Array.isArray(data.warnings) ? data.warnings : []);
+        } catch (e) {
+            if (ctrl.cancelledByUser) return; // ผู้ใช้กดปิดเอง ไม่ต้องแสดงข้อผิดพลาด
+            const msg = e && e.name === 'AbortError' ? 'ใช้เวลานานเกินไป ลองถ่ายใหม่อีกครั้ง'
+                : (e && e.message === 'Failed to fetch' ? 'ต่อเซิร์ฟเวอร์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่' : (e && e.message) || 'อ่านบิลไม่สำเร็จ');
+            billScanStatus('<span class="scan-error">' + ic('alert') + escapeHtml(msg) + '</span>');
+        } finally {
+            clearTimeout(timer);
+            billScanBusy = false;
+            billScanCtrl = null;
+        }
+    }
+
+    function billScanProduct(row) {
+        return window.productList.find(p => String(p.id) === row.productId) || null;
+    }
+
+    function renderBillScan(warnings) {
+        const body = document.getElementById('billScanBody');
+        if (!billScanRows.length) {
+            billScanStatus(ic('alert') + 'ไม่พบรายการสินค้าในรูปนี้' +
+                (warnings.length ? '<div class="scan-read">' + warnings.map(escapeHtml).join('<br>') + '</div>' : ''));
+            return;
+        }
+        const options = '<option value="">— เลือกสินค้า —</option>' + window.productList.map(p =>
+            '<option value="' + escapeHtml(String(p.id)) + '">' + escapeHtml(p.name) + ' (' + (parseFloat(p.price) || 0).toFixed(2) + ' ฿)</option>').join('');
+        let html = warnings.map(w => '<div class="scan-flag" style="margin:0 0 8px;">' + ic('alert') + escapeHtml(w) + '</div>').join('');
+        billScanRows.forEach((r, i) => {
+            html += '<div class="scan-row" id="scanRow' + i + '">'
+                + '<div class="scan-row-top"><input type="checkbox" ' + (r.include ? 'checked' : '') + ' onchange="billScanSet(' + i + ', \'include\', this.checked)" aria-label="ใช้รายการนี้">'
+                + '<select onchange="billScanSet(' + i + ', \'productId\', this.value)">' + options + '</select></div>'
+                + '<div class="scan-row-calc"><input type="number" step="any" inputmode="decimal" value="' + r.kg + '" oninput="billScanSet(' + i + ', \'kg\', this.value)" aria-label="น้ำหนักสุทธิ"> กก.'
+                + '<span id="scanPrice' + i + '"></span><span class="scan-sub" id="scanSub' + i + '"></span></div>'
+                + '<div class="scan-read">อ่านได้: ' + escapeHtml(r.readText || '-')
+                + (r.nameSource === 'guessed_from_price' ? '<span class="scan-badge">เดาชื่อจากราคา</span>' : '')
+                + (r.nameSource === 'unknown' ? '<span class="scan-badge">ไม่ทราบชื่อ</span>' : '') + '</div>'
+                + (r.note ? '<div class="scan-flag">' + escapeHtml(r.note) + '</div>' : '')
+                + '<div id="scanCheck' + i + '"></div></div>';
+        });
+        body.innerHTML = html;
+        billScanRows.forEach((r, i) => {
+            document.querySelector('#scanRow' + i + ' select').value = r.productId;
+            updateBillScanRow(i);
+        });
+        document.getElementById('billScanFooter').style.display = 'block';
+        document.getElementById('billScanModal').style.display = 'flex';
+    }
+
+    function billScanSet(i, field, value) {
+        const r = billScanRows[i];
+        if (!r) return;
+        if (field === 'kg') r.kg = roundMoney(Math.max(0, parseFloat(value) || 0)); // ปัด 2 ตำแหน่งเหมือนในบิล
+        else if (field === 'include') r.include = !!value;
+        else if (field === 'productId') {
+            r.productId = value;
+            if (value && r.kg > 0) {
+                r.include = true;
+                document.querySelector('#scanRow' + i + ' input[type="checkbox"]').checked = true;
+            }
+        }
+        updateBillScanRow(i);
+    }
+
+    function updateBillScanRow(i) {
+        const r = billScanRows[i];
+        const prod = billScanProduct(r);
+        const price = prod ? (parseFloat(prod.price) || 0) : 0;
+        const sub = roundMoney(r.kg * price);
+        const fmt = n => n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('scanRow' + i).classList.toggle('off', !r.include);
+        document.getElementById('scanPrice' + i).textContent = prod ? '× ' + price.toFixed(2) + ' ฿' : '';
+        document.getElementById('scanSub' + i).textContent = prod ? fmt(sub) + ' ฿' : '';
+        const flags = [];
+        if (!prod) flags.push('ยังไม่ได้เลือกสินค้า');
+        if (r.kg <= 0) flags.push('น้ำหนักเป็น 0');
+        if (prod && r.billPrice > 0 && Math.abs(r.billPrice - price) > 0.001) {
+            flags.push('บิลเขียน ' + r.billPrice.toFixed(2) + ' ฿/กก. ไม่ตรงราคาวันนี้ ' + price.toFixed(2) + ' ฿ (ระบบใช้ราคาวันนี้)');
+        }
+        if (prod && r.writtenTotal > 0 && Math.abs(r.writtenTotal - sub) >= 1) {
+            flags.push('ยอดที่เขียนในบิล ' + fmt(r.writtenTotal) + ' ฿ ไม่ตรงกับที่คำนวณ');
+        }
+        document.getElementById('scanCheck' + i).innerHTML = flags.map(f => '<div class="scan-flag">' + ic('alert') + escapeHtml(f) + '</div>').join('');
+        updateBillScanTotal();
+    }
+
+    function updateBillScanTotal() {
+        let total = 0, count = 0;
+        billScanRows.forEach(r => {
+            const prod = billScanProduct(r);
+            if (!r.include || !prod) return;
+            total += roundMoney(r.kg * (parseFloat(prod.price) || 0));
+            count++;
+        });
+        document.getElementById('billScanCount').textContent = 'เลือก ' + count + ' รายการ';
+        document.getElementById('billScanTotal').textContent = roundMoney(total).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ฿';
+    }
+
+    function addBillScanToCart() {
+        const picked = billScanRows.map((r, i) => ({ r, i })).filter(x => x.r.include);
+        if (!picked.length) return alert('ยังไม่ได้เลือกรายการ');
+        for (const { r, i } of picked) {
+            if (!billScanProduct(r)) return alert('รายการที่ ' + (i + 1) + ': ยังไม่ได้เลือกสินค้า');
+            if (!(r.kg > 0)) return alert('รายการที่ ' + (i + 1) + ': น้ำหนักต้องมากกว่า 0');
+        }
+        picked.forEach(({ r }) => {
+            const prod = billScanProduct(r);
+            const price = parseFloat(prod.price) || 0;
+            const net = roundMoney(r.kg);
+            cart.push({ name: prod.name, net, price, subtotal: roundMoney(net * price) });
+        });
+        renderCart();
+        closeBillScan();
+    }
+
+    function closeBillScan() {
+        if (billScanBusy && billScanCtrl) { billScanCtrl.cancelledByUser = true; billScanCtrl.abort(); }
+        document.getElementById('billScanModal').style.display = 'none';
+        billScanRows = [];
     }
 
     // ส่งข้อความแจ้งเตือนไปยัง LINE ผ่าน webhook (เช่น Make.com scenario ที่ต่อกับ LINE Notify/Messaging API)
@@ -3014,6 +3278,7 @@
         document.getElementById('cfgLow').value = cfg.lowCashThreshold || 5000;
         document.getElementById('cfgLarge').value = cfg.largeBillThreshold || 10000;
         document.getElementById('cfgWebhook').value = cfg.webhookUrl || "";
+        document.getElementById('cfgBillCode').value = cfg.billReaderCode || "";
         document.getElementById('cfgNotifyEverySale').checked = !!cfg.notifyEverySale;
         document.getElementById('cfgTightLines').checked = cfg.tightLineSpacing !== false;
         document.getElementById('cfgAvoidBand').checked = !!cfg.avoidBand;
@@ -3032,6 +3297,7 @@
             lowCashThreshold: parseFloat(document.getElementById('cfgLow').value) || 5000,
             largeBillThreshold: parseFloat(document.getElementById('cfgLarge').value) || 10000,
             webhookUrl: document.getElementById('cfgWebhook').value.trim(),
+            billReaderCode: document.getElementById('cfgBillCode').value.trim(),
             notifyEverySale: document.getElementById('cfgNotifyEverySale').checked,
             tightLineSpacing: document.getElementById('cfgTightLines').checked,
             avoidBand: document.getElementById('cfgAvoidBand').checked,
