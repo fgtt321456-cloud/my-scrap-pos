@@ -1567,22 +1567,22 @@
             const timeLabel = now.toLocaleString('th-TH');
             // ต่อท้ายข้อมูลผู้เกี่ยวข้อง ถ้ามีการกรอกไว้
             let whoLine = '';
-            if (sellerName) whoLine += `\n👤 ผู้ขาย: ${sellerName}`;
-            if (staffName) whoLine += `\n🧑‍💼 พนักงาน: ${staffName}`;
+            if (sellerName) whoLine += `\nผู้ขาย: ${sellerName}`;
+            if (staffName) whoLine += `\nพนักงาน: ${staffName}`;
 
             let alerts = [];
             if (config.notifyEverySale) {
-                alerts.push(`🧾 บิลใหม่ #${ticketNo}\n━━━━━━━━━━━━━━\n${itemSummary}\n━━━━━━━━━━━━━━\nยอดรวม: ${total.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2})} บาท${whoLine}`);
+                alerts.push(`บิลใหม่ #${ticketNo}\n━━━━━━━━━━━━━━\n${itemSummary}\n━━━━━━━━━━━━━━\nยอดรวม: ${total.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2})} บาท${whoLine}`);
             }
             if (total >= (parseFloat(config.largeBillThreshold) || 10000)) {
-                alerts.push(`🚨 แจ้งเตือนบิลจ่ายใหญ่! #${ticketNo}\n━━━━━━━━━━━━━━\n${itemSummary}\n━━━━━━━━━━━━━━\nยอดจ่ายรับซื้อ: ${total.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2})} บาท${whoLine}`);
+                alerts.push(`แจ้งเตือนบิลจ่ายใหญ่! #${ticketNo}\n━━━━━━━━━━━━━━\n${itemSummary}\n━━━━━━━━━━━━━━\nยอดจ่ายรับซื้อ: ${total.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2})} บาท${whoLine}`);
             }
             if (currentCash <= (parseFloat(config.lowCashThreshold) || 5000)) {
-                alerts.push(`⚠️ เตือนเงินสดในลิ้นชักใกล้หมด!\nเงินคงเหลือในเก๊ะ: ${currentCash.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2})} บาท`);
+                alerts.push(`เตือนเงินสดในลิ้นชักใกล้หมด!\nเงินคงเหลือในเก๊ะ: ${currentCash.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2})} บาท`);
             }
 
             if (alerts.length > 0 && config.webhookUrl) {
-                const msg = alerts.join("\n\n") + `\n⏰ ${timeLabel}`;
+                const msg = alerts.join("\n\n") + `\nเวลา ${timeLabel}`;
                 sendLineNotification(config.webhookUrl, msg);
             }
 
@@ -1974,8 +1974,8 @@
     // จัดรูปแบบข้อความสำหรับส่งเข้า LINE ให้อ่านง่าย เป็นบล็อกชัดเจน ไม่ใช่บรรทัดยาวติดกัน
     function reportToLineText(data) {
         const L = [];
-        L.push('📊 ' + data.title);
-        L.push('📅 ' + data.period);
+        L.push(data.title);
+        L.push(data.period);
         L.push('━━━━━━━━━━━━━━');
         data.stats.forEach(([k, v]) => L.push(`${k}: ${v}`));
         if (data.tableRows.length) {
@@ -1986,7 +1986,7 @@
             if (data.tableRows.length > 30) L.push(`… และอีก ${data.tableRows.length - 30} รายการ (ดูใน PDF)`);
         }
         L.push('━━━━━━━━━━━━━━');
-        L.push('🕐 ออกรายงาน: ' + new Date().toLocaleString('th-TH'));
+        L.push('ออกรายงาน: ' + new Date().toLocaleString('th-TH'));
         return L.join('\n');
     }
 
@@ -2443,7 +2443,7 @@
 
         // แจ้งเตือนเข้า LINE เพราะการยกเลิกบิลเป็นเรื่องที่เจ้าของร้านควรรู้ทันที
         if (cfg.webhookUrl) {
-            const msg = `🚫 ยกเลิกบิล #${ticketNo} (บิลวันที่ ${rec.date})\nยอดบิล: ${money(rec.total)} บาท\n${cashLine}\nเหตุผล: ${rec.voidReason}\nผู้ยกเลิก: ${rec.voidedBy}\n⏰ ${new Date().toLocaleString('th-TH')}`;
+            const msg = `ยกเลิกบิล #${ticketNo} (บิลวันที่ ${rec.date})\nยอดบิล: ${money(rec.total)} บาท\n${cashLine}\nเหตุผล: ${rec.voidReason}\nผู้ยกเลิก: ${rec.voidedBy}\nเวลา ${new Date().toLocaleString('th-TH')}`;
             sendLineNotification(cfg.webhookUrl, msg);
         }
 
@@ -2647,11 +2647,11 @@
         // ส่งสรุปปิดยอดเข้า LINE
         if (cfg.webhookUrl) {
             let diffLine;
-            if (Math.abs(diff) < 0.005) diffLine = '✅ ยอดตรงพอดี';
-            else if (diff < 0) diffLine = `⚠️ เงินขาด ${money(Math.abs(diff))} บาท`;
-            else diffLine = `⚠️ เงินเกิน ${money(diff)} บาท`;
+            if (Math.abs(diff) < 0.005) diffLine = 'ยอดตรงพอดี';
+            else if (diff < 0) diffLine = `เงินขาด ${money(Math.abs(diff))} บาท`;
+            else diffLine = `เงินเกิน ${money(diff)} บาท`;
 
-            const msg = `🔒 ปิดยอดประจำวัน ${today}\n━━━━━━━━━━━━━━\n`
+            const msg = `ปิดยอดประจำวัน ${today}\n━━━━━━━━━━━━━━\n`
                 + `เงินตั้งต้น: ${money(parseFloat(cfg.openingFloat) || 0)} บาท\n`
                 + `จ่ายซื้อ: ${money(sumActive)} บาท (${records.length} บิล)\n`
                 + (oldRefunds.count ? `เงินคืนจากบิลวันก่อนที่ยกเลิก: +${money(oldRefunds.sum)} บาท (${oldRefunds.count} บิล)\n` : '')
@@ -2660,8 +2660,8 @@
                 + `นับได้จริง: ${money(counted)} บาท\n`
                 + `${diffLine}\n`
                 + `━━━━━━━━━━━━━━\n`
-                + `🧑‍💼 ผู้ปิดยอด: ${getStaffName() || '(ไม่ระบุ)'}\n`
-                + `⏰ ${new Date().toLocaleString('th-TH')}`;
+                + `ผู้ปิดยอด: ${getStaffName() || '(ไม่ระบุ)'}\n`
+                + `เวลา ${new Date().toLocaleString('th-TH')}`;
             sendLineNotification(cfg.webhookUrl, msg);
         }
 
@@ -3319,7 +3319,7 @@
             ? `ขายออก ${name} ${fmtKg(kg)} กก.${move.amount ? ` ได้ ${fmtMoney(move.amount)} บาท` : ''}${move.party ? ' ให้ ' + move.party : ''}\nคงเหลือ ${fmtKg(move.after)} กก.`
             : `ปรับยอดคลัง ${name}\nระบบ ${fmtKg(before)} → ชั่งจริง ${fmtKg(move.after)} กก. (${change > 0 ? '+' : ''}${fmtKg(change)})`;
         if (cfg.webhookUrl) {
-            sendLineNotification(cfg.webhookUrl, (type === 'sell' ? '📤 ' : '⚖️ ') + summary + (move.note ? `\nหมายเหตุ: ${move.note}` : '') + (move.by ? `\nโดย: ${move.by}` : '') + `\n⏰ ${now.toLocaleString('th-TH')}`);
+            sendLineNotification(cfg.webhookUrl, summary + (move.note ? `\nหมายเหตุ: ${move.note}` : '') + (move.by ? `\nโดย: ${move.by}` : '') + `\nเวลา ${now.toLocaleString('th-TH')}`);
         }
         alert('บันทึกแล้ว\n' + summary);
         renderStockPanel();
