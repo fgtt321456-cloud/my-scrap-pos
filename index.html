@@ -247,13 +247,65 @@
             font-size: 19px; font-weight: 600; padding: 40px; line-height: 1.7;
         }
         .avoid-band #rotateHint.show { display: flex; }
+        .ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 0.3em; flex: none;
+              fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .ic.solo { margin-right: 0; }
+        .ic.spin { animation: icspin 0.9s linear infinite; }
+        @keyframes icspin { to { transform: rotate(360deg); } }
+        .brand .ic { color: var(--apple-green); width: 1.3em; height: 1.3em; }
     </style>
 </head>
 <body>
+<!-- ไอคอนของหน้าเว็บ (เส้น SVG ฝังในไฟล์ ใช้ได้แม้ไม่มีเน็ต) — ดัดแปลงจาก Lucide https://lucide.dev (ISC License) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
+<symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol>
+<symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="i-calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></symbol>
+<symbol id="i-warehouse" viewBox="0 0 24 24"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"/><path d="M6 18h12M6 14h12"/><rect width="12" height="12" x="6" y="10"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+<symbol id="i-backspace" viewBox="0 0 24 24"><path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/><path d="m18 9-6 6M12 9l6 6"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></symbol>
+<symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+<symbol id="i-keypad" viewBox="0 0 24 24"><circle cx="6" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="18" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="6" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="6" cy="19" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.6" fill="currentColor" stroke="none"/><circle cx="18" cy="19" r="1.6" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6M16 12H8M13 16H8"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18.3 9.38a1 1 0 0 0-.78-.38H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+<symbol id="i-recycle" viewBox="0 0 24 24"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/></symbol>
+<symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></symbol>
+</svg>
 
 <div id="rotateHint">
     <div>
-        📱➡️💻<br><br>
+        <span style="font-size:40px;"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg><svg class="ic  solo" aria-hidden="true"><use href="#i-monitor"/></svg></span><br><br>
         กรุณาหมุนเครื่องเป็น<b>แนวนอน</b><br>
         <span style="font-size:15px; font-weight:400; opacity:0.85;">โหมดหลบแถบจอเสียออกแบบมาสำหรับแนวนอนเท่านั้น</span>
     </div>
@@ -261,14 +313,14 @@
 
 <div class="app-container">
     <div class="top-bar">
-        <div class="brand">♻️ หจก.รุ่งนภา รีไซเคิล</div>
-        <div class="cash-badge">💵 เก๊ะ: <span id="cashInDrawer">0.00</span> ฿</div>
-        <div class="cash-badge" id="staffBadge" style="background:#f0f0f5; color:#3a3a3c; cursor:pointer;" onclick="promptStaffName()">👤 <span id="staffNameText">ยังไม่ระบุ</span></div>
-        <div class="cash-badge" id="printerBadge" style="background:#f0f0f5; color:#8e8e93; cursor:pointer;" onclick="connectPrinterPersistent()">🖨️ <span id="printerStatusText">ยังไม่เชื่อม</span></div>
+        <div class="brand"><svg class="ic" aria-hidden="true"><use href="#i-recycle"/></svg>หจก.รุ่งนภา รีไซเคิล</div>
+        <div class="cash-badge"><svg class="ic" aria-hidden="true"><use href="#i-banknote"/></svg>เก๊ะ: <span id="cashInDrawer">0.00</span> ฿</div>
+        <div class="cash-badge" id="staffBadge" style="background:#f0f0f5; color:#3a3a3c; cursor:pointer;" onclick="promptStaffName()"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span id="staffNameText">ยังไม่ระบุ</span></div>
+        <div class="cash-badge" id="printerBadge" style="background:#f0f0f5; color:#8e8e93; cursor:pointer;" onclick="connectPrinterPersistent()"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg><span id="printerStatusText">ยังไม่เชื่อม</span></div>
         <div class="nav-actions">
-            <button class="btn-tab active" id="btnTabPos" onclick="switchTab('pos')">🛒 หน้าขาย</button>
-            <button class="btn-tab" id="btnTabProducts" onclick="switchTab('products')">📋 จัดการสินค้า</button>
-            <button class="btn-tab" id="btnTabManager" onclick="authManager()">🔐 หลังบ้าน</button>
+            <button class="btn-tab active" id="btnTabPos" onclick="switchTab('pos')"><svg class="ic" aria-hidden="true"><use href="#i-cart"/></svg>หน้าขาย</button>
+            <button class="btn-tab" id="btnTabProducts" onclick="switchTab('products')"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg>จัดการสินค้า</button>
+            <button class="btn-tab" id="btnTabManager" onclick="authManager()"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>หลังบ้าน</button>
         </div>
     </div>
 
@@ -277,7 +329,7 @@
         <div>
             <div class="panel">
                 <div class="panel-title">
-                    <span>📦 เลือกสินค้า</span>
+                    <span><svg class="ic" aria-hidden="true"><use href="#i-package"/></svg>เลือกสินค้า</span>
                     <span style="font-size: 12px; color: var(--apple-blue); font-weight: 700;" id="selectedProdNameText">กรุณาเลือกสินค้า</span>
                 </div>
                 <div class="product-grid" id="productGrid"></div>
@@ -286,7 +338,7 @@
 
         <!-- ฝั่งขวา: เครื่องคิดเลข/ใส่น้ำหนัก -->
         <div class="panel">
-            <div class="panel-title">⚖️ คำนวณน้ำหนัก (ด้านขวา)</div>
+            <div class="panel-title"><svg class="ic" aria-hidden="true"><use href="#i-scale"/></svg>คำนวณน้ำหนัก (ด้านขวา)</div>
 
             <div class="input-group">
                 <div class="field">
@@ -315,7 +367,7 @@
                 <span class="subtotal-val" id="subtotalText">0.00 ฿</span>
             </div>
 
-            <button class="btn btn-add" type="button" onclick="triggerHaptic(); addToCart();">➕ เพิ่มรายการลงบิล</button>
+            <button class="btn btn-add" type="button" onclick="triggerHaptic(); addToCart();"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>เพิ่มรายการลงบิล</button>
 
             <div style="margin-top: 12px; max-height: 160px; overflow-y: auto; -webkit-overflow-scrolling: touch;">
                 <table class="cart-table">
@@ -329,7 +381,7 @@
             </div>
 
             <div class="field" style="margin-top:12px;">
-                <label>👤 ชื่อผู้นำของมาขาย (ไม่บังคับ — สำหรับบันทึกไว้ตรวจสอบ)</label>
+                <label><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>ชื่อผู้นำของมาขาย (ไม่บังคับ — สำหรับบันทึกไว้ตรวจสอบ)</label>
                 <input type="text" id="sellerName" placeholder="ชื่อ / เบอร์โทร (เว้นว่างได้)" style="font-weight:500;">
             </div>
 
@@ -338,17 +390,17 @@
                 <span id="grandTotal" style="color:var(--apple-blue); font-weight:800; font-size:20px;">0.00 ฿</span>
             </div>
 
-            <button class="btn btn-pay" type="button" onclick="triggerHaptic(); processPayment();">💵 จ่ายเงิน & พิมพ์ใบเสร็จ</button>
+            <button class="btn btn-pay" type="button" onclick="triggerHaptic(); processPayment();"><svg class="ic" aria-hidden="true"><use href="#i-banknote"/></svg>จ่ายเงิน & พิมพ์ใบเสร็จ</button>
         </div>
     </div>
 
     <!-- Layout จัดการสินค้า (แท็บแยก ไม่รกหน้าขาย) -->
     <div id="productsSection" style="display: none;" class="panel">
         <div class="panel-title">
-            <span>📋 จัดการรายการสินค้า</span>
+            <span><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>จัดการรายการสินค้า</span>
             <div class="flexgap6" style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn-tab" onclick="importPriceList()">📥 นำเข้ารายการราคา (17 รายการ)</button>
-                <button class="btn-tab" style="background:var(--apple-blue); color:#fff;" onclick="openAddProductModal()">➕ เพิ่มสินค้าใหม่</button>
+                <button class="btn-tab" onclick="importPriceList()"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>นำเข้ารายการราคา (17 รายการ)</button>
+                <button class="btn-tab" style="background:var(--apple-blue); color:#fff;" onclick="openAddProductModal()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>เพิ่มสินค้าใหม่</button>
             </div>
         </div>
         <p style="font-size:12px; color:var(--apple-subtext); margin-top:-4px;">แตะ "แก้ไข" เพื่อเปลี่ยนชื่อ ราคา หรือรูปภาพ · ราคาที่แก้จะมีผลกับบิลถัดไปทันที</p>
@@ -363,39 +415,39 @@
     <!-- Layout หลังบ้านผู้จัดการ -->
     <div id="managerSection" style="display: none;" class="panel">
         <div class="panel-title">
-            <span>⚙️ สรุปรายงาน & ตั้งค่างบเก๊ะ (เฉพาะผู้จัดการ)</span>
+            <span><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>สรุปรายงาน & ตั้งค่างบเก๊ะ (เฉพาะผู้จัดการ)</span>
             <div class="flexgap6" style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn-tab" style="background:var(--apple-green); color:#fff;" onclick="openCloseoutModal()">🔒 ปิดยอดประจำวัน</button>
-                <button class="btn-tab" onclick="openDenomModal()">🧮 นับเงินตั้งแก๊ะ</button>
-                <button class="btn-tab" onclick="exportBackup()">💾 สำรองข้อมูล</button>
-                <button class="btn-tab" onclick="document.getElementById('importFile').click()">📥 กู้คืน</button>
+                <button class="btn-tab" style="background:var(--apple-green); color:#fff;" onclick="openCloseoutModal()"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>ปิดยอดประจำวัน</button>
+                <button class="btn-tab" onclick="openDenomModal()"><svg class="ic" aria-hidden="true"><use href="#i-calculator"/></svg>นับเงินตั้งแก๊ะ</button>
+                <button class="btn-tab" onclick="exportBackup()"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>สำรองข้อมูล</button>
+                <button class="btn-tab" onclick="document.getElementById('importFile').click()"><svg class="ic" aria-hidden="true"><use href="#i-restore"/></svg>กู้คืน</button>
                 <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(this)">
-                <button class="btn-tab" onclick="openConfigModal()">⚙️ ตั้งค่าอื่นๆ</button>
+                <button class="btn-tab" onclick="openConfigModal()"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>ตั้งค่าอื่นๆ</button>
             </div>
         </div>
 
         <!-- ค้นหาบิลด้วยเลขที่ตั๋ว ใช้ตอนลูกค้าถือใบเสร็จมาถาม -->
         <div class="flexgap8" style="display:flex; gap:8px; margin-bottom:12px;">
-            <input type="text" id="searchTicket" placeholder="🔍 ค้นหาเลขที่ตั๋ว / ชื่อผู้ขาย / ชื่อสินค้า"
+            <input type="text" id="searchTicket" placeholder="ค้นหาเลขที่ตั๋ว / ชื่อผู้ขาย / ชื่อสินค้า"
                    style="flex:1; padding:10px 14px; border:1px solid #d1d1d6; border-radius:12px; font-size:15px; outline:none; background:#fafafa;"
                    oninput="searchBills(this.value)">
-            <button class="btn-tab" onclick="document.getElementById('searchTicket').value=''; searchBills('');">✕ ล้าง</button>
+            <button class="btn-tab" onclick="document.getElementById('searchTicket').value=''; searchBills('');"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>ล้าง</button>
         </div>
 
         <div class="flexgap6" style="display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap;">
-            <button class="btn-tab active" id="btnRepDaily" onclick="loadReport('daily')">📅 สรุปรายวัน</button>
-            <button class="btn-tab" id="btnRepMonthly" onclick="loadReport('monthly')">📅 สรุปรายเดือน</button>
-            <button class="btn-tab" id="btnRepProduct" onclick="loadReport('product')">📦 สรุปแยกสินค้า</button>
-            <button class="btn-tab" id="btnRepAll" onclick="loadReport('all')">📋 รายการทั้งหมด</button>
-            <button class="btn-tab" id="btnRepStock" onclick="loadReport('stock')">🏭 คลังสินค้า</button>
+            <button class="btn-tab active" id="btnRepDaily" onclick="loadReport('daily')"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>สรุปรายวัน</button>
+            <button class="btn-tab" id="btnRepMonthly" onclick="loadReport('monthly')"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>สรุปรายเดือน</button>
+            <button class="btn-tab" id="btnRepProduct" onclick="loadReport('product')"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>สรุปแยกสินค้า</button>
+            <button class="btn-tab" id="btnRepAll" onclick="loadReport('all')"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg>รายการทั้งหมด</button>
+            <button class="btn-tab" id="btnRepStock" onclick="loadReport('stock')"><svg class="ic" aria-hidden="true"><use href="#i-warehouse"/></svg>คลังสินค้า</button>
         </div>
         <div id="reportResult" style="background:#f2f2f7; padding:14px; border-radius:14px; min-height:100px;">
             <p style="text-align: center; color: var(--apple-subtext);">กดเลือกเมนูด้านบนเพื่อเรียกดูรายงานสรุปยอด</p>
         </div>
         <div id="reportSendLineBox" class="flexgap8" style="display:none; margin-top:10px; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-add" id="btnSendReportLine" type="button" style="flex:1; min-width:160px;">📤 ส่งข้อความไป LINE</button>
-            <button class="btn" id="btnDownloadPdf" type="button" style="flex:1; min-width:160px; background:var(--apple-orange); color:#fff;">📄 บันทึก/แชร์ PDF</button>
-            <button class="btn" id="btnSendPdfLine" type="button" style="flex:1; min-width:160px; background:#5856d6; color:#fff;">📎 ส่ง PDF ไป LINE</button>
+            <button class="btn btn-add" id="btnSendReportLine" type="button" style="flex:1; min-width:160px;"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>ส่งข้อความไป LINE</button>
+            <button class="btn" id="btnDownloadPdf" type="button" style="flex:1; min-width:160px; background:var(--apple-orange); color:#fff;"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg>บันทึก/แชร์ PDF</button>
+            <button class="btn" id="btnSendPdfLine" type="button" style="flex:1; min-width:160px; background:#5856d6; color:#fff;"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg>ส่ง PDF ไป LINE</button>
         </div>
     </div>
 </div>
@@ -433,18 +485,18 @@
 <!-- Modal ปิดยอดประจำวัน — เทียบเงินที่ระบบคำนวณกับเงินที่นับได้จริง -->
 <div class="modal" id="closeoutModal">
     <div class="modal-box" style="max-width:420px;">
-        <h3 style="margin-top:0;">🔒 ปิดยอดประจำวัน</h3>
+        <h3 style="margin-top:0;"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>ปิดยอดประจำวัน</h3>
         <div id="closeoutSummary" style="background:#f2f2f7; border-radius:14px; padding:14px; margin-bottom:12px; font-size:14px;"></div>
 
         <div class="field" style="margin-bottom:10px;">
-            <label>💵 นับเงินในเก๊ะได้จริง (บาท)</label>
+            <label><svg class="ic" aria-hidden="true"><use href="#i-banknote"/></svg>นับเงินในเก๊ะได้จริง (บาท)</label>
             <input type="number" id="closeoutCounted" placeholder="0.00" step="any" inputmode="decimal">
         </div>
-        <button class="btn-tab" style="width:100%; margin-bottom:12px;" onclick="closeCloseoutModal(); openDenomModal();">🧮 เปิดเครื่องนับเงินแยกชนิดธนบัตร</button>
+        <button class="btn-tab" style="width:100%; margin-bottom:12px;" onclick="closeCloseoutModal(); openDenomModal();"><svg class="ic" aria-hidden="true"><use href="#i-calculator"/></svg>เปิดเครื่องนับเงินแยกชนิดธนบัตร</button>
 
         <div id="closeoutDiff" style="border-radius:14px; padding:14px; margin-bottom:12px; text-align:center; font-weight:700; display:none;"></div>
 
-        <button class="btn btn-add" onclick="confirmCloseout()">✅ ยืนยันปิดยอด & บันทึก</button>
+        <button class="btn btn-add" onclick="confirmCloseout()"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>ยืนยันปิดยอด & บันทึก</button>
         <button class="btn" style="background:#e5e5ea; color:#3a3a3c; margin-top:6px;" onclick="closeCloseoutModal()">ยกเลิก</button>
     </div>
 </div>
@@ -467,9 +519,9 @@
             <button class="numpad-key" type="button" data-k="3">3</button>
             <button class="numpad-key" type="button" data-k=".">.</button>
             <button class="numpad-key" type="button" data-k="0">0</button>
-            <button class="numpad-key act" type="button" data-k="del">⌫ ลบ</button>
+            <button class="numpad-key act" type="button" data-k="del"><svg class="ic" aria-hidden="true"><use href="#i-backspace"/></svg>ลบ</button>
             <button class="numpad-key act" type="button" data-k="clear">ล้าง</button>
-            <button class="numpad-key ok wide" type="button" data-k="ok">✓ ตกลง</button>
+            <button class="numpad-key ok wide" type="button" data-k="ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>ตกลง</button>
         </div>
     </div>
 </div>
@@ -477,23 +529,23 @@
 <!-- Modal ตั้งค่า -->
 <div class="modal" id="configModal">
     <div class="modal-box">
-        <h3 style="margin-top:0;">⚙️ ตั้งค่าแจ้งเตือน & เกณฑ์</h3>
+        <h3 style="margin-top:0;"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>ตั้งค่าแจ้งเตือน & เกณฑ์</h3>
         <div class="field" style="margin-bottom:8px;"><label>ปรับยอดเงินสดปัจจุบันด้วยมือ (บาท)</label><input type="number" id="cfgCash" step="any" inputmode="decimal"></div>
         <div class="field" style="margin-bottom:8px;"><label>เตือนเงินในเก๊ะต่ำกว่า (บาท)</label><input type="number" id="cfgLow" step="any" inputmode="decimal"></div>
         <div class="field" style="margin-bottom:8px;"><label>เตือนบิลใหญ่เกินกว่า (บาท)</label><input type="number" id="cfgLarge" step="any" inputmode="decimal"></div>
         <div class="field" style="margin-bottom:8px;"><label>LINE Webhook URL (Make.com)</label><input type="text" id="cfgWebhook"></div>
         <div class="print-option-box" style="margin-top:0; margin-bottom:8px;">
             <input type="checkbox" id="cfgNotifyEverySale">
-            <label for="cfgNotifyEverySale">🔔 แจ้งเตือนทุกบิลที่ขาย (ไม่ใช่แค่บิลใหญ่/เงินใกล้หมด)</label>
+            <label for="cfgNotifyEverySale"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>แจ้งเตือนทุกบิลที่ขาย (ไม่ใช่แค่บิลใหญ่/เงินใกล้หมด)</label>
         </div>
         <div class="print-option-box" style="margin-top:0; margin-bottom:8px;">
             <input type="checkbox" id="cfgTightLines" checked>
-            <label for="cfgTightLines">🖨️ บีบบรรทัดให้ชิด (ประหยัดกระดาษ ~20%)</label>
+            <label for="cfgTightLines"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg>บีบบรรทัดให้ชิด (ประหยัดกระดาษ ~20%)</label>
         </div>
 
         <div class="print-option-box" style="margin-top:0; margin-bottom:8px;">
             <input type="checkbox" id="cfgAvoidBand">
-            <label for="cfgAvoidBand">📱 โหมดหลบแถบจอเสีย (สำหรับจอที่มีบริเวณใช้ไม่ได้)</label>
+            <label for="cfgAvoidBand"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>โหมดหลบแถบจอเสีย (สำหรับจอที่มีบริเวณใช้ไม่ได้)</label>
         </div>
         <div id="bandSettings" style="display:none; background:#f2f2f7; border-radius:12px; padding:12px; margin-bottom:15px;">
             <p style="font-size:12px; color:var(--apple-subtext); margin:0 0 10px 0;">วัดจากขอบซ้ายของจอตอนถือแนวนอน (หน่วย: เซนติเมตร)</p>
@@ -509,7 +561,7 @@
 <!-- Modal นับเงินตั้งแก๊ะ แยกตามชนิดธนบัตร/เหรียญ -->
 <div class="modal" id="denomModal">
     <div class="modal-box" style="max-width:380px;">
-        <h3 style="margin-top:0;">🧮 นับเงินตั้งแก๊ะ</h3>
+        <h3 style="margin-top:0;"><svg class="ic" aria-hidden="true"><use href="#i-calculator"/></svg>นับเงินตั้งแก๊ะ</h3>
         <p style="font-size:12px; color:var(--apple-subtext); margin-top:-8px;">กรอกจำนวน "ใบ/เหรียญ" ของแต่ละชนิด ระบบคำนวณยอดรวมให้อัตโนมัติ ยอดนี้จะใช้เป็นเงินตั้งแก๊ะของวันถัดไปด้วย</p>
         <div id="denomInputs" style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:12px;"></div>
         <div class="subtotal-box">
@@ -524,7 +576,7 @@
 <!-- Modal คลังสินค้า: ขายออก / ปรับยอดตามที่ชั่งจริง -->
 <div class="modal" id="stockMoveModal">
     <div class="modal-box">
-        <h3 style="margin-top:0;" id="stockMoveTitle">📤 ขายออก / ส่งโรงงาน</h3>
+        <h3 style="margin-top:0;" id="stockMoveTitle"><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg>ขายออก / ส่งโรงงาน</h3>
         <input type="hidden" id="stockMoveType" value="sell">
         <div class="field" style="margin-bottom:8px;"><label>สินค้า</label>
             <select id="stockMoveProduct" onchange="updateStockMoveHint()" style="padding:10px; border:1px solid #d1d1d6; border-radius:10px; font-size:15px; background:#fafafa;"></select></div>
@@ -543,7 +595,7 @@
 <!-- Modal เพิ่ม/แก้ไขสินค้า -->
 <div class="modal" id="productModal">
     <div class="modal-box">
-        <h3 style="margin-top:0;" id="productModalTitle">🏷️ เพิ่มสินค้าใหม่</h3>
+        <h3 style="margin-top:0;" id="productModalTitle"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg>เพิ่มสินค้าใหม่</h3>
         <input type="hidden" id="editingProdId" value="">
         <div class="field" style="margin-bottom:8px;"><label>ชื่อสินค้า</label><input type="text" id="newProdName" placeholder="เช่น กระดาษลัง"></div>
         <div class="field" style="margin-bottom:8px;"><label>ราคาซื้อ/กก. (บาท)</label><input type="number" id="newProdPrice" placeholder="0.00" step="any" inputmode="decimal"></div>
@@ -552,8 +604,8 @@
             <div style="display:flex; align-items:center; margin-top:4px;" class="flexgap8">
                 <img id="prodImgPreview" style="width:64px; height:64px; object-fit:cover; border-radius:12px; border:1px solid #d1d1d6; background:#f2f2f7; flex-shrink:0;">
                 <div style="flex:1;">
-                    <button type="button" class="btn-tab" style="width:100%; margin-bottom:6px;" onclick="document.getElementById('prodPhotoInput').click()">📷 ถ่ายรูป / เลือกจากเครื่อง</button>
-                    <button type="button" class="btn-tab" style="width:100%;" onclick="toggleIconPicker()">🎨 เลือกไอคอนสำเร็จรูป</button>
+                    <button type="button" class="btn-tab" style="width:100%; margin-bottom:6px;" onclick="document.getElementById('prodPhotoInput').click()"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>ถ่ายรูป / เลือกจากเครื่อง</button>
+                    <button type="button" class="btn-tab" style="width:100%;" onclick="toggleIconPicker()"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>เลือกไอคอนสำเร็จรูป</button>
                 </div>
             </div>
             <input type="file" id="prodPhotoInput" accept="image/*" style="display:none;" onchange="handleProductPhoto(this)">
@@ -583,6 +635,11 @@
     window.productList = [];
     window.posConfig = {};
 
+    // ไอคอนเส้นจากชุด #i-... ด้านบนสุดของหน้า
+    function ic(name, extra) {
+        return '<svg class="ic' + (extra ? ' ' + extra : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+    }
+
     function escapeHtml(str) {
         return String(str)
             .replace(/&/g, "&amp;")
@@ -602,31 +659,58 @@
         return getLocalDateString(d).substring(0, 7);
     }
 
-    function makeIcon(bg, emoji) {
-        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120">'
-            + '<rect width="120" height="120" rx="16" fill="' + bg + '"/>'
-            + '<text x="60" y="60" font-size="62" text-anchor="middle" dominant-baseline="central">' + emoji + '</text>'
-            + '</svg>';
+    // ไอคอนสินค้า (เส้น SVG ฝังในไฟล์) — ดัดแปลงจาก Lucide https://lucide.dev (ISC License)
+    var PRODUCT_ICON_PATHS = {"bottle": "<path d=\"M10 2h4v3l1.5 2.5A3 3 0 0 1 16 9v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9a3 3 0 0 1 .5-1.5L10 5z\"/><path d=\"M8 12h8\"/>", "glass": "<path d=\"M10 2h4v5c0 1 2 2 2 4v9a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-9c0-2 2-3 2-4z\"/><path d=\"M8 14h8M10 4h4\"/>", "beer": "<path d=\"M17 11h1a3 3 0 0 1 0 6h-1\"/><path d=\"M9 12v6M13 12v6\"/><path d=\"M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 0 1 0-5c.78 0 1.57.5 2.5.5S9.44 2 11 2s2 1.5 3 1.5 1.72-.5 2.5-.5a2.5 2.5 0 0 1 0 5c-.78 0-1.5-.5-2.5-.5Z\"/><path d=\"M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8\"/>", "plastic": "<path d=\"M10 2h4v2.5l2 2V20a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V6.5l2-2z\"/><path d=\"M8 10h8M8 15h8\"/>", "paper": "<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6M16 13H8M16 17H8M10 9H8\"/>", "box": "<path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5M12 22V12\"/>", "can": "<ellipse cx=\"12\" cy=\"5\" rx=\"6\" ry=\"2.5\"/><path d=\"M6 5v14c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5\"/><path d=\"M6 9c0 1.4 2.7 2.5 6 2.5S18 10.4 18 9\"/>", "soda": "<path d=\"m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8\"/><path d=\"M5 8h14M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0M12 8l1-6h2\"/>", "metal": "<path d=\"M12 2 20.66 7v10L12 22 3.34 17V7z\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/>", "copper": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5.5\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>", "plug": "<path d=\"M12 22v-5M9 8V2M15 8V2\"/><path d=\"M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z\"/>", "bag": "<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\"/><path d=\"M3 6h18M16 10a4 4 0 0 1-8 0\"/>", "tv": "<rect width=\"20\" height=\"15\" x=\"2\" y=\"7\" rx=\"2\"/><path d=\"m17 2-5 5-5-5\"/>", "battery": "<rect width=\"16\" height=\"10\" x=\"2\" y=\"7\" rx=\"2\"/><path d=\"M22 11v2M6 11v2M10 11v2\"/>", "tire": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v6M12 16v6M2 12h6M16 12h6\"/>", "sheet": "<path d=\"M3 6c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0 3-1.5 4.5 0 3 1.5 4.5 0M3 12c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0 3-1.5 4.5 0 3 1.5 4.5 0M3 18c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0 3-1.5 4.5 0 3 1.5 4.5 0\"/>", "roll": "<ellipse cx=\"7\" cy=\"12\" rx=\"4\" ry=\"8\"/><ellipse cx=\"7\" cy=\"12\" rx=\"1.3\" ry=\"2.6\"/><path d=\"M7 4h10c2.2 0 4 3.6 4 8s-1.8 8-4 8H7\"/>", "recycle": "<path d=\"M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5\"/><path d=\"M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12\"/><path d=\"m14 16-3 3 3 3M8.293 13.596 7.196 9.5 3.1 10.598\"/><path d=\"m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843\"/><path d=\"m13.378 9.633 4.096 1.098 1.097-4.096\"/>"};
+    // ไอคอนเก่าแบบอิโมจิที่บันทึกไว้ในเครื่อง → ไอคอนเส้นแบบใหม่
+    var LEGACY_EMOJI_ICON = {"🫙": "bottle", "🍾": "glass", "🍺": "beer", "🧴": "plastic", "📄": "paper", "📦": "box", "🥫": "can", "🥤": "soda", "🔩": "metal", "🟠": "copper", "🔌": "plug", "🛍️": "bag", "🛍": "bag", "📺": "tv", "🔋": "battery", "🛞": "tire", "🪟": "sheet", "🧻": "roll", "♻️": "recycle", "♻": "recycle"};
+
+    // วาดสีเส้นให้เข้มกว่าพื้นหลังเดียวกัน อ่านง่ายและเข้าชุดกัน
+    function iconInk(bg) {
+        var m = /^#([0-9a-f]{6})$/i.exec(bg || "");
+        if (!m) return "#3a3a3c";
+        var n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+        var f = 0.42;
+        return "rgb(" + Math.round(r * f) + "," + Math.round(g * f) + "," + Math.round(b * f) + ")";
+    }
+
+    function makeIcon(bg, key) {
+        var paths = PRODUCT_ICON_PATHS[key] || PRODUCT_ICON_PATHS.recycle;
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">'
+            + '<rect width="120" height="120" rx="28" fill="' + bg + '"/>'
+            + '<g transform="translate(30 30) scale(2.5)" fill="none" stroke="' + iconInk(bg) + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+            + paths.replace(/currentColor/g, iconInk(bg)) + '</g></svg>';
         return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    // แปลงรูปสินค้าที่เคยเป็นไอคอนอิโมจิ (สร้างอัตโนมัติ) ให้เป็นไอคอนเส้นแบบใหม่ ส่วนรูปถ่ายจริงไม่แตะ
+    function upgradeLegacyIcon(img) {
+        if (typeof img !== "string" || img.indexOf("data:image/svg+xml") !== 0) return img;
+        var svg;
+        try { svg = decodeURIComponent(img.slice(img.indexOf(",") + 1)); } catch (e) { return img; }
+        var t = /<text[^>]*>([^<]*)<\/text>/.exec(svg);
+        if (!t) return img;
+        var bgm = /fill="(#[0-9a-fA-F]{6})"/.exec(svg);
+        var key = LEGACY_EMOJI_ICON[t[1].trim()] || LEGACY_EMOJI_ICON[t[1].replace(/\uFE0F/g, "").trim()] || "recycle";
+        return makeIcon(bgm ? bgm[1] : "#e5e5ea", key);
     }
 
     // เดาไอคอนที่เหมาะกับสินค้าจากชื่อ เพื่อให้แต่ละรายการดูต่างกันตั้งแต่แรก
     // (ผู้ใช้เปลี่ยนเป็นรูปถ่ายจริงได้ทีหลังจากหน้าจัดการสินค้า)
     function iconForProduct(name) {
         var n = name || '';
-        if (n.indexOf('ขวดใส') >= 0) return makeIcon('#d6f0ff', '🫙');
-        if (n.indexOf('ลีโอ') >= 0 || n.indexOf('ช้าง') >= 0 || n.indexOf('เบียร์') >= 0) return makeIcon('#f3e2c7', '🍺');
-        if (n.indexOf('เหล้า') >= 0 || n.indexOf('รวงข้าว') >= 0) return makeIcon('#e8dcc8', '🍾');
-        if (n.indexOf('ขวด') >= 0) return makeIcon('#cdebd6', '🍾');
-        if (n.indexOf('กระดาษ') >= 0 || n.indexOf('กล่อง') >= 0) return makeIcon('#fdf0d5', '📦');
-        if (n.indexOf('อลูมิเนียม') >= 0) return makeIcon('#e8eef5', '🥤');
-        if (n.indexOf('กระป๋อง') >= 0) return makeIcon('#e6e6ea', '🥫');
-        if (n.indexOf('เหล็ก') >= 0 || n.indexOf('ปี๊บ') >= 0) return makeIcon('#dfe3e6', '🔩');
-        if (n.indexOf('สังกะสี') >= 0) return makeIcon('#dde5ea', '🪟');
-        if (n.indexOf('ถุง') >= 0) return makeIcon('#e2f5e2', '🛍️');
-        if (n.indexOf('ทองแดง') >= 0) return makeIcon('#f7d9c4', '🟠');
-        if (n.indexOf('แกน') >= 0 || n.indexOf('จับจั๊ว') >= 0) return makeIcon('#efe6d9', '🧻');
-        return makeIcon('#e5e5ea', '♻️');
+        if (n.indexOf('ขวดใส') >= 0) return makeIcon('#d6f0ff', 'bottle');
+        if (n.indexOf('ลีโอ') >= 0 || n.indexOf('ช้าง') >= 0 || n.indexOf('เบียร์') >= 0) return makeIcon('#f3e2c7', 'beer');
+        if (n.indexOf('เหล้า') >= 0 || n.indexOf('รวงข้าว') >= 0) return makeIcon('#e8dcc8', 'glass');
+        if (n.indexOf('ขวด') >= 0) return makeIcon('#cdebd6', 'glass');
+        if (n.indexOf('กระดาษ') >= 0 || n.indexOf('กล่อง') >= 0) return makeIcon('#fdf0d5', 'box');
+        if (n.indexOf('อลูมิเนียม') >= 0) return makeIcon('#e8eef5', 'soda');
+        if (n.indexOf('กระป๋อง') >= 0) return makeIcon('#e6e6ea', 'can');
+        if (n.indexOf('เหล็ก') >= 0 || n.indexOf('ปี๊บ') >= 0) return makeIcon('#dfe3e6', 'metal');
+        if (n.indexOf('สังกะสี') >= 0) return makeIcon('#dde5ea', 'sheet');
+        if (n.indexOf('ถุง') >= 0) return makeIcon('#e2f5e2', 'bag');
+        if (n.indexOf('ทองแดง') >= 0) return makeIcon('#f7d9c4', 'copper');
+        if (n.indexOf('แกน') >= 0 || n.indexOf('จับจั๊ว') >= 0) return makeIcon('#efe6d9', 'roll');
+        return makeIcon('#e5e5ea', 'recycle');
     }
 
     // ---------- รายการราคาซื้อจากสมุดหน้าร้าน (17-8-69) ----------
@@ -649,12 +733,19 @@
         { name: 'เหล็กหนา',                price: 7 },
         { name: 'กระป๋องกาแฟ',             price: 3 },
         { name: 'กระป๋องเบียร์อลูมิเนียม', price: 50 },
-        { name: 'ปี๊บ',                    price: 0 }      // ⚠️ ราคาในสมุดอ่านไม่ออก กรุณากรอกเอง
+        { name: 'ปี๊บ',                    price: 0 }      // ราคาในสมุดอ่านไม่ออก กรุณากรอกเอง
     ];
 
     const localSavedProds = localStorage.getItem(STORAGE_KEYS.products);
     if (localSavedProds) {
         try { window.productList = JSON.parse(localSavedProds); } catch(e){}
+        // เปลี่ยนไอคอนอิโมจิแบบเก่าเป็นไอคอนเส้นแบบใหม่ (ทำครั้งเดียว รูปถ่ายจริงไม่ถูกแตะ)
+        var iconsUpgraded = false;
+        (window.productList || []).forEach(function (p) {
+            var up = upgradeLegacyIcon(p.img);
+            if (up !== p.img) { p.img = up; iconsUpgraded = true; }
+        });
+        if (iconsUpgraded) safeSetItem(STORAGE_KEYS.products, JSON.stringify(window.productList));
     } else {
         // เครื่องใหม่ที่ยังไม่เคยใช้ ให้เริ่มด้วยรายการราคาซื้อจากสมุดหน้าร้านเลย
         window.productList = PRICE_LIST_2569.map(function (item, i) {
@@ -812,25 +903,25 @@
 
     // ไอคอนสำเร็จรูป วาดด้วย SVG ฝังในไฟล์ ไม่ต้องต่อเน็ต ขนาดเล็กมาก
     var BUILTIN_ICONS = [
-        { label: 'ขวดใส',      img: makeIcon('#d6f0ff', '🫙') },
-        { label: 'ขวดแก้ว',    img: makeIcon('#cdebd6', '🍾') },
-        { label: 'ขวดเบียร์',  img: makeIcon('#f3e2c7', '🍺') },
-        { label: 'ขวดพลาสติก', img: makeIcon('#dbeafe', '🧴') },
-        { label: 'กระดาษ',     img: makeIcon('#fdf0d5', '📄') },
-        { label: 'กล่อง',      img: makeIcon('#f0e0c8', '📦') },
-        { label: 'กระป๋อง',    img: makeIcon('#e6e6ea', '🥫') },
-        { label: 'อลูมิเนียม', img: makeIcon('#e8eef5', '🥤') },
-        { label: 'เหล็ก',      img: makeIcon('#dfe3e6', '🔩') },
-        { label: 'ทองแดง',     img: makeIcon('#f7d9c4', '🟠') },
-        { label: 'สายไฟ',      img: makeIcon('#e5dff5', '🔌') },
-        { label: 'ถุง/พลาสติก', img: makeIcon('#e2f5e2', '🛍️') },
-        { label: 'เครื่องใช้ไฟฟ้า', img: makeIcon('#e0e7ff', '📺') },
-        { label: 'แบตเตอรี่',  img: makeIcon('#ffe0e0', '🔋') },
-        { label: 'ยาง',        img: makeIcon('#dcdcdc', '🛞') },
-        { label: 'ทั่วไป',     img: makeIcon('#e5e5ea', '♻️') }
+        { label: 'ขวดใส',      img: makeIcon('#d6f0ff', 'bottle') },
+        { label: 'ขวดแก้ว',    img: makeIcon('#cdebd6', 'glass') },
+        { label: 'ขวดเบียร์',  img: makeIcon('#f3e2c7', 'beer') },
+        { label: 'ขวดพลาสติก', img: makeIcon('#dbeafe', 'plastic') },
+        { label: 'กระดาษ',     img: makeIcon('#fdf0d5', 'paper') },
+        { label: 'กล่อง',      img: makeIcon('#f0e0c8', 'box') },
+        { label: 'กระป๋อง',    img: makeIcon('#e6e6ea', 'can') },
+        { label: 'อลูมิเนียม', img: makeIcon('#e8eef5', 'soda') },
+        { label: 'เหล็ก',      img: makeIcon('#dfe3e6', 'metal') },
+        { label: 'ทองแดง',     img: makeIcon('#f7d9c4', 'copper') },
+        { label: 'สายไฟ',      img: makeIcon('#e5dff5', 'plug') },
+        { label: 'ถุง/พลาสติก', img: makeIcon('#e2f5e2', 'bag') },
+        { label: 'เครื่องใช้ไฟฟ้า', img: makeIcon('#e0e7ff', 'tv') },
+        { label: 'แบตเตอรี่',  img: makeIcon('#ffe0e0', 'battery') },
+        { label: 'ยาง',        img: makeIcon('#dcdcdc', 'tire') },
+        { label: 'ทั่วไป',     img: makeIcon('#e5e5ea', 'recycle') }
     ];
 
-    var DEFAULT_PROD_ICON = makeIcon('#e5e5ea', '♻️');
+    var DEFAULT_PROD_ICON = makeIcon('#e5e5ea', 'recycle');
 
     function setProductImage(dataUrl) {
         document.getElementById('newProdImg').value = dataUrl;
@@ -893,18 +984,18 @@
 
                     setProductImage(canvas.toDataURL('image/jpeg', 0.7));
                 } catch (err) {
-                    alert('❌ ประมวลผลรูปไม่สำเร็จ: ' + (err.message || 'ไม่ทราบสาเหตุ'));
+                    alert('ประมวลผลรูปไม่สำเร็จ: ' + (err.message || 'ไม่ทราบสาเหตุ'));
                 }
                 input.value = ''; // ล้างค่า เพื่อให้เลือกไฟล์เดิมซ้ำได้
             };
             img.onerror = function () {
-                alert('❌ อ่านไฟล์รูปไม่ได้ กรุณาลองรูปอื่น');
+                alert('อ่านไฟล์รูปไม่ได้ กรุณาลองรูปอื่น');
                 input.value = '';
             };
             img.src = e.target.result;
         };
         reader.onerror = function () {
-            alert('❌ อ่านไฟล์ไม่สำเร็จ');
+            alert('อ่านไฟล์ไม่สำเร็จ');
             input.value = '';
         };
         reader.readAsDataURL(file);
@@ -923,8 +1014,8 @@
                 || e.name === 'NS_ERROR_DOM_QUOTA_REACHED'
                 || e.code === 22 || e.code === 1014);
             alert(isQuota
-                ? '🚨 พื้นที่เก็บข้อมูลเต็ม!\n\nบันทึกข้อมูลไม่สำเร็จ กรุณาแจ้งผู้จัดการทันที\n\nวิธีแก้เร่งด่วน:\n1. ไปที่หลังบ้าน → 💾 สำรองข้อมูล (เก็บไฟล์ไว้)\n2. ลบรูปสินค้าที่เป็นรูปถ่ายออกบางส่วน'
-                : '🚨 บันทึกข้อมูลไม่สำเร็จ!\n\n' + (e.message || 'ไม่ทราบสาเหตุ') + '\n\nกรุณาแจ้งผู้จัดการ อย่าเพิ่งปิดหน้าเว็บ');
+                ? 'พื้นที่เก็บข้อมูลเต็ม!\n\nบันทึกข้อมูลไม่สำเร็จ กรุณาแจ้งผู้จัดการทันที\n\nวิธีแก้เร่งด่วน:\n1. ไปที่หลังบ้าน → สำรองข้อมูล (เก็บไฟล์ไว้)\n2. ลบรูปสินค้าที่เป็นรูปถ่ายออกบางส่วน'
+                : 'บันทึกข้อมูลไม่สำเร็จ!\n\n' + (e.message || 'ไม่ทราบสาเหตุ') + '\n\nกรุณาแจ้งผู้จัดการ อย่าเพิ่งปิดหน้าเว็บ');
             return false;
         }
     }
@@ -942,7 +1033,7 @@
             // เตือนครั้งเดียวต่อการเปิดหน้าเว็บ ไม่ให้เด้งทุกบิล
             if (mb > 3.5 && !window._storageWarned) {
                 window._storageWarned = true;
-                alert('⚠️ พื้นที่เก็บข้อมูลใกล้เต็มแล้ว (' + mb.toFixed(1) + ' MB จากประมาณ 5 MB)\n\n'
+                alert('พื้นที่เก็บข้อมูลใกล้เต็มแล้ว (' + mb.toFixed(1) + ' MB จากประมาณ 5 MB)\n\n'
                     + 'แนะนำให้สำรองข้อมูลไว้ และลดจำนวนรูปถ่ายสินค้าลง');
             }
             return mb;
@@ -965,7 +1056,7 @@
 
     function promptStaffName() {
         const current = getStaffName();
-        const name = prompt('👤 ชื่อพนักงานที่ปฏิบัติงานตอนนี้:\n(ชื่อนี้จะถูกบันทึกไว้กับทุกบิลที่ออก)', current);
+        const name = prompt('ชื่อพนักงานที่ปฏิบัติงานตอนนี้:\n(ชื่อนี้จะถูกบันทึกไว้กับทุกบิลที่ออก)', current);
         if (name === null) return;
         const cfg = window.posConfig || {};
         cfg.staffName = name.trim();
@@ -1040,7 +1131,7 @@
     // เชื่อมต่อเครื่องพิมพ์แบบค้างไว้ (กดครั้งเดียว ใช้ได้ทั้งวัน)
     async function connectPrinterPersistent() {
         if (!navigator.bluetooth) {
-            alert('ℹ️ อุปกรณ์นี้พิมพ์ผ่านระบบของเครื่องแทน Bluetooth โดยตรง\n\n'
+            alert('อุปกรณ์นี้พิมพ์ผ่านระบบของเครื่องแทน Bluetooth โดยตรง\n\n'
                 + 'เมื่อกด "จ่ายเงิน & พิมพ์ใบเสร็จ" จะเปิดหน้าพิมพ์ของ iOS ขึ้นมา\n'
                 + 'ให้เลือกแชร์ไปยังแอปเครื่องพิมพ์ที่ติดตั้งไว้\n\n'
                 + 'หากต้องการพิมพ์ตรงผ่าน Bluetooth:\n'
@@ -1063,11 +1154,11 @@
                 renderPrinterBadge('idle');
             });
             renderPrinterBadge('connected');
-            alert('✅ เชื่อมต่อเครื่องพิมพ์แล้ว\n\nจากนี้พิมพ์บิลได้เลยโดยไม่ต้องเลือกเครื่องพิมพ์ซ้ำ จนกว่าจะปิดเครื่องพิมพ์หรือปิดหน้าเว็บ');
+            alert('เชื่อมต่อเครื่องพิมพ์แล้ว\n\nจากนี้พิมพ์บิลได้เลยโดยไม่ต้องเลือกเครื่องพิมพ์ซ้ำ จนกว่าจะปิดเครื่องพิมพ์หรือปิดหน้าเว็บ');
         } catch (e) {
             renderPrinterBadge('idle');
             if (e && e.name === 'NotFoundError') return; // ผู้ใช้กดยกเลิกเอง ไม่ต้องแจ้ง
-            alert('❌ เชื่อมต่อเครื่องพิมพ์ไม่สำเร็จ: ' + describeError(e));
+            alert('เชื่อมต่อเครื่องพิมพ์ไม่สำเร็จ: ' + describeError(e));
         }
     }
 
@@ -1191,7 +1282,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'numpad-open-btn';
-        btn.textContent = '🔢';
+        btn.innerHTML = ic('keypad', 'solo');
         btn.title = 'เปิดแป้นตัวเลข';
         btn.addEventListener('click', (e) => {
             e.preventDefault();
@@ -1267,9 +1358,9 @@
     });
 
     function authManager() {
-        const pin = prompt("🔐 กรุณาใส่รหัสผ่านผู้จัดการ (6 หลัก):");
+        const pin = prompt("กรุณาใส่รหัสผ่านผู้จัดการ (6 หลัก):");
         if (pin === "202923") switchTab('manager');
-        else if (pin !== null) alert("❌ รหัสผ่านไม่ถูกต้อง!");
+        else if (pin !== null) alert("รหัสผ่านไม่ถูกต้อง!");
     }
 
     function switchTab(tab) {
@@ -1371,7 +1462,7 @@
                 <td></td>
                 <td class="text-right">${item.net.toLocaleString('th-TH', {maximumFractionDigits: 2})} x ${item.price.toFixed(2)}</td>
                 <td class="text-right" style="font-weight:700;">${item.subtotal.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits: 2})}</td>
-                <td class="text-right"><button style="background:none;border:none;color:var(--apple-red);cursor:pointer;font-weight:bold;">✕</button></td>
+                <td class="text-right"><button style="background:none;border:none;color:var(--apple-red);cursor:pointer;font-weight:bold;">${ic('x', 'solo')}</button></td>
             `;
             tr.children[0].textContent = item.name;
             tr.querySelector('button').addEventListener('click', () => {
@@ -1456,12 +1547,12 @@
                 sellerName: sellerName, staffName: staffName, voided: false
             });
             if (!saveSalesHistory(salesRecords)) {
-                alert('🚨 บิลนี้ยังไม่ถูกบันทึก และยังไม่ได้หักเงินในเก๊ะ\n\n'
+                alert('บิลนี้ยังไม่ถูกบันทึก และยังไม่ได้หักเงินในเก๊ะ\n\n'
                     + 'ห้ามจ่ายเงินลูกค้าจนกว่าจะแก้ปัญหาพื้นที่เก็บข้อมูลได้\n'
                     + 'รายการในตะกร้ายังอยู่ครบ กดจ่ายเงินใหม่ได้หลังแก้ไขแล้ว');
                 return;
             }
-            stockApplyItems(printItems, +1); // 🏭 รับซื้อเข้าคลัง
+            stockApplyItems(printItems, +1); // รับซื้อเข้าคลัง
 
             window.posConfig.currentCash = currentCash;
             safeSetItem(STORAGE_KEYS.drawerConfig, JSON.stringify(window.posConfig));
@@ -1503,7 +1594,7 @@
             } catch (printErr) {
                 console.error('พิมพ์ใบเสร็จไม่สำเร็จ:', printErr);
                 const cancelled = printErr && printErr.name === 'NotFoundError';
-                alert('⚠️ บันทึกการขายเรียบร้อยแล้ว (เลขที่ ' + ticketNo + ')\n'
+                alert('บันทึกการขายเรียบร้อยแล้ว (เลขที่ ' + ticketNo + ')\n'
                     + (cancelled ? 'แต่ยังไม่ได้พิมพ์ใบเสร็จ (ยกเลิกการเลือกเครื่องพิมพ์)' : 'แต่พิมพ์ใบเสร็จไม่สำเร็จ: ' + describeError(printErr)) + '\n\n'
                     + 'ห้ามกดจ่ายเงินซ้ำ — ให้ไปที่หลังบ้าน → ค้นหาเลขที่ ' + ticketNo + ' แล้วกดพิมพ์ซ้ำ');
             }
@@ -1616,7 +1707,7 @@
                 { sellerName: r.sellerName, staffName: r.staffName, timestamp: r.timestamp });
         } catch (err) {
             if (err && err.name === 'NotFoundError') return; // ผู้ใช้กดยกเลิกการเลือกเครื่องพิมพ์เอง
-            alert('❌ พิมพ์ซ้ำไม่สำเร็จ: ' + describeError(err) + '\n\nถ้าเกิดซ้ำบ่อย ลองปิด-เปิดเครื่องพิมพ์ 1 ครั้ง แล้วลองใหม่');
+            alert('พิมพ์ซ้ำไม่สำเร็จ: ' + describeError(err) + '\n\nถ้าเกิดซ้ำบ่อย ลองปิด-เปิดเครื่องพิมพ์ 1 ครั้ง แล้วลองใหม่');
         }
     }
 
@@ -2084,7 +2175,7 @@
                     tdAction.style.whiteSpace = 'nowrap';
 
                     const reprintBtn = document.createElement('button');
-                    reprintBtn.textContent = '🖨️';
+                    reprintBtn.innerHTML = ic('printer', 'solo');
                     reprintBtn.title = 'พิมพ์ซ้ำ';
                     reprintBtn.style.cssText = 'background:none;border:none;cursor:pointer;font-size:15px;';
                     reprintBtn.addEventListener('click', () => {
@@ -2095,7 +2186,7 @@
                     tdAction.appendChild(reprintBtn);
 
                     const voidBtn = document.createElement('button');
-                    voidBtn.textContent = '🚫';
+                    voidBtn.innerHTML = ic('ban', 'solo');
                     voidBtn.title = 'ยกเลิกบิล';
                     voidBtn.style.cssText = 'background:none;border:none;cursor:pointer;font-size:15px;margin-left:6px;';
                     voidBtn.addEventListener('click', () => voidBill(r.ticketNo));
@@ -2119,33 +2210,33 @@
     async function sendCurrentReportToLine() {
         const config = window.posConfig || {};
         if (!config.webhookUrl) {
-            alert('⚠️ ยังไม่ได้ตั้งค่า LINE Webhook URL กรุณาไปที่ "⚙️ ตั้งค่าอื่นๆ" เพื่อกรอกก่อน');
+            alert('ยังไม่ได้ตั้งค่า LINE Webhook URL กรุณาไปที่ "ตั้งค่าอื่นๆ" เพื่อกรอกก่อน');
             return;
         }
         if (!window.lastReportData) {
-            alert('⚠️ ไม่มีรายงานให้ส่ง กรุณากดเลือกเมนูรายงานก่อน');
+            alert('ไม่มีรายงานให้ส่ง กรุณากดเลือกเมนูรายงานก่อน');
             return;
         }
         const btn = document.getElementById('btnSendReportLine');
-        const originalText = btn.innerText;
+        const originalText = btn.innerHTML;
         btn.disabled = true;
-        btn.innerText = '⏳ กำลังส่ง...';
+        btn.innerHTML = ic('loader', 'spin') + 'กำลังส่ง...';
         const ok = await sendLineNotification(config.webhookUrl, reportToLineText(window.lastReportData));
         btn.disabled = false;
-        btn.innerText = originalText;
-        alert(ok ? '✅ ส่งรายงานไปที่ LINE เรียบร้อยแล้ว' : '❌ ส่งรายงานไม่สำเร็จ ลองใหม่อีกครั้ง');
+        btn.innerHTML = originalText;
+        alert(ok ? 'ส่งรายงานไปที่ LINE เรียบร้อยแล้ว' : 'ส่งรายงานไม่สำเร็จ ลองใหม่อีกครั้ง');
     }
 
     // บันทึก/แชร์รายงานเป็นไฟล์ PDF
     async function downloadReportPdf() {
         if (!window.lastReportData) {
-            alert('⚠️ ไม่มีรายงานให้บันทึก กรุณากดเลือกเมนูรายงานก่อน');
+            alert('ไม่มีรายงานให้บันทึก กรุณากดเลือกเมนูรายงานก่อน');
             return;
         }
         const btn = document.getElementById('btnDownloadPdf');
-        const originalText = btn.innerText;
+        const originalText = btn.innerHTML;
         btn.disabled = true;
-        btn.innerText = '⏳ กำลังสร้าง PDF...';
+        btn.innerHTML = ic('loader', 'spin') + 'กำลังสร้าง PDF...';
         try {
             const data = window.lastReportData;
             const pdf = await buildReportPdf(data);
@@ -2170,10 +2261,10 @@
             }
         } catch (e) {
             console.error(e);
-            alert('❌ สร้าง PDF ไม่สำเร็จ: ' + (e && e.message ? e.message : 'ไม่ทราบสาเหตุ'));
+            alert('สร้าง PDF ไม่สำเร็จ: ' + (e && e.message ? e.message : 'ไม่ทราบสาเหตุ'));
         } finally {
             btn.disabled = false;
-            btn.innerText = originalText;
+            btn.innerHTML = originalText;
         }
     }
 
@@ -2181,17 +2272,17 @@
     async function sendReportPdfToLine() {
         const config = window.posConfig || {};
         if (!config.webhookUrl) {
-            alert('⚠️ ยังไม่ได้ตั้งค่า LINE Webhook URL กรุณาไปที่ "⚙️ ตั้งค่าอื่นๆ" เพื่อกรอกก่อน');
+            alert('ยังไม่ได้ตั้งค่า LINE Webhook URL กรุณาไปที่ "ตั้งค่าอื่นๆ" เพื่อกรอกก่อน');
             return;
         }
         if (!window.lastReportData) {
-            alert('⚠️ ไม่มีรายงานให้ส่ง กรุณากดเลือกเมนูรายงานก่อน');
+            alert('ไม่มีรายงานให้ส่ง กรุณากดเลือกเมนูรายงานก่อน');
             return;
         }
         const btn = document.getElementById('btnSendPdfLine');
-        const originalText = btn.innerText;
+        const originalText = btn.innerHTML;
         btn.disabled = true;
-        btn.innerText = '⏳ กำลังสร้าง & ส่ง...';
+        btn.innerHTML = ic('loader', 'spin') + 'กำลังสร้าง & ส่ง...';
         try {
             const data = window.lastReportData;
             const pdf = await buildReportPdf(data);
@@ -2212,14 +2303,14 @@
                 body: JSON.stringify(payload)
             });
             alert(res.ok
-                ? '✅ ส่ง PDF ไปที่ Make แล้ว\n\nหมายเหตุ: ต้องตั้งค่าใน Make ให้แปลงฟิลด์ pdfBase64 เป็นไฟล์ก่อนส่งเข้า LINE'
-                : '❌ ส่งไม่สำเร็จ (สถานะ ' + res.status + ')');
+                ? 'ส่ง PDF ไปที่ Make แล้ว\n\nหมายเหตุ: ต้องตั้งค่าใน Make ให้แปลงฟิลด์ pdfBase64 เป็นไฟล์ก่อนส่งเข้า LINE'
+                : 'ส่งไม่สำเร็จ (สถานะ ' + res.status + ')');
         } catch (e) {
             console.error(e);
-            alert('❌ ส่ง PDF ไม่สำเร็จ: ' + (e && e.message ? e.message : 'ไม่ทราบสาเหตุ') + '\n\nถ้าไฟล์ใหญ่เกินไป ลองใช้ปุ่ม "บันทึก/แชร์ PDF" แทน');
+            alert('ส่ง PDF ไม่สำเร็จ: ' + (e && e.message ? e.message : 'ไม่ทราบสาเหตุ') + '\n\nถ้าไฟล์ใหญ่เกินไป ลองใช้ปุ่ม "บันทึก/แชร์ PDF" แทน');
         } finally {
             btn.disabled = false;
-            btn.innerText = originalText;
+            btn.innerHTML = originalText;
         }
     }
 
@@ -2251,7 +2342,7 @@
 
         // ---- ผูกช่องกรอกตัวเลขให้ใช้แป้นป๊อบอัพ ----
         attachNumpad('grossWeight', {
-            label: '⚖️ น้ำหนักชั่งรวม (กก.)',
+            label: 'น้ำหนักชั่งรวม (กก.)',
             quickValues: [
                 { label: '+1', value: 1, mode: 'add' },
                 { label: '+5', value: 5, mode: 'add' },
@@ -2260,13 +2351,13 @@
                 { label: '+100', value: 100, mode: 'add' }
             ]
         });
-        attachNumpad('deductWeight', { label: '➖ หักสิ่งปนเปื้อน (กก.)' });
-        attachNumpad('newProdPrice', { label: '💰 ราคาซื้อ/กก. (บาท)' });
-        attachNumpad('cfgCash', { label: '💵 ปรับยอดเงินสดปัจจุบัน (บาท)' });
-        attachNumpad('cfgLow', { label: '⚠️ เตือนเงินในเก๊ะต่ำกว่า (บาท)' });
-        attachNumpad('cfgLarge', { label: '🚨 เตือนบิลใหญ่เกินกว่า (บาท)' });
+        attachNumpad('deductWeight', { label: 'หักสิ่งปนเปื้อน (กก.)' });
+        attachNumpad('newProdPrice', { label: 'ราคาซื้อ/กก. (บาท)' });
+        attachNumpad('cfgCash', { label: 'ปรับยอดเงินสดปัจจุบัน (บาท)' });
+        attachNumpad('cfgLow', { label: 'เตือนเงินในเก๊ะต่ำกว่า (บาท)' });
+        attachNumpad('cfgLarge', { label: 'เตือนบิลใหญ่เกินกว่า (บาท)' });
         attachNumpad('closeoutCounted', {
-            label: '💵 นับเงินในเก๊ะได้จริง (บาท)',
+            label: 'นับเงินในเก๊ะได้จริง (บาท)',
             onDone: updateCloseoutDiff
         });
 
@@ -2288,9 +2379,9 @@
             setTimeout(updateRotateHint, 300); // รอให้ค่าขนาดจออัปเดตก่อน
         });
 
-        attachNumpad('cfgScrW', { label: '📏 ความกว้างจอทั้งหมด (ซม.)' });
-        attachNumpad('cfgBandA', { label: '📏 แถบเสียเริ่มที่ (ซม.)' });
-        attachNumpad('cfgBandB', { label: '📏 แถบเสียจบที่ (ซม.)' });
+        attachNumpad('cfgScrW', { label: 'ความกว้างจอทั้งหมด (ซม.)' });
+        attachNumpad('cfgBandA', { label: 'แถบเสียเริ่มที่ (ซม.)' });
+        attachNumpad('cfgBandB', { label: 'แถบเสียจบที่ (ซม.)' });
     });
 
     // ---------- ระบบยกเลิกบิล ----------
@@ -2300,10 +2391,10 @@
     function voidBill(ticketNo) {
         const records = loadSalesHistory();
         const idx = records.findIndex(r => r.ticketNo === ticketNo);
-        if (idx === -1) { alert('❌ ไม่พบบิลเลขที่ ' + ticketNo); return; }
+        if (idx === -1) { alert('ไม่พบบิลเลขที่ ' + ticketNo); return; }
 
         const rec = records[idx];
-        if (rec.voided) { alert('⚠️ บิลนี้ถูกยกเลิกไปแล้วเมื่อ ' + new Date(rec.voidedAt).toLocaleString('th-TH')); return; }
+        if (rec.voided) { alert('บิลนี้ถูกยกเลิกไปแล้วเมื่อ ' + new Date(rec.voidedAt).toLocaleString('th-TH')); return; }
 
         const money = n => n.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2});
         const today = getLocalDateString();
@@ -2314,16 +2405,16 @@
         const lastCloseoutTs = getLastCloseoutTimestamp(today);
         const settled = rec.date !== today || (lastCloseoutTs > (rec.timestamp || 0));
 
-        if (!confirm(`⚠️ ยกเลิกบิลเลขที่ ${ticketNo}?\n\nยอดเงิน: ${money(rec.total)} บาท\n`
+        if (!confirm(`ยกเลิกบิลเลขที่ ${ticketNo}?\n\nยอดเงิน: ${money(rec.total)} บาท\n`
             + (settled ? 'บิลนี้ปิดยอดไปแล้ว ระบบจะถามต่อว่ามีเงินสดคืนเข้าเก๊ะหรือไม่\n' : `เงิน ${money(rec.total)} บาท จะถูกคืนเข้าเก๊ะ\n`)
             + `\nบิลจะไม่ถูกลบ แต่จะถูกทำเครื่องหมายว่ายกเลิก`)) return;
 
-        const reason = prompt('📝 เหตุผลที่ยกเลิก (เช่น ชั่งผิด, กดซ้ำ, ลูกค้าเปลี่ยนใจ):', '');
+        const reason = prompt('เหตุผลที่ยกเลิก (เช่น ชั่งผิด, กดซ้ำ, ลูกค้าเปลี่ยนใจ):', '');
         if (reason === null) return; // กดยกเลิกตอนถามเหตุผล = ไม่ยกเลิกบิล
 
         let returnCash = true;
         if (settled) {
-            returnCash = confirm(`💵 บิล ${ticketNo} (${rec.date}) ปิดยอดไปแล้ว\n\n`
+            returnCash = confirm(`บิล ${ticketNo} (${rec.date}) ปิดยอดไปแล้ว\n\n`
                 + `มีเงินสด ${money(rec.total)} บาท คืนเข้าเก๊ะตอนนี้จริงหรือไม่?\n\n`
                 + `• ตกลง = มีเงินคืนเข้าเก๊ะ (บวกเงินในเก๊ะ ${money(rec.total)} บาท)\n`
                 + `• ยกเลิก = ไม่มีเงินคืน ยกเลิกบิลอย่างเดียว ไม่แตะเงินในเก๊ะ`);
@@ -2356,7 +2447,7 @@
             sendLineNotification(cfg.webhookUrl, msg);
         }
 
-        alert(`✅ ยกเลิกบิล ${ticketNo} แล้ว\n${cashLine}`);
+        alert(`ยกเลิกบิล ${ticketNo} แล้ว\n${cashLine}`);
 
         // รีเฟรชหน้าจอที่กำลังแสดงอยู่
         const searchVal = document.getElementById('searchTicket').value;
@@ -2389,7 +2480,7 @@
         resultDiv.innerHTML = '';
 
         const head = document.createElement('div');
-        head.innerHTML = `<div style="font-size:13px; color:var(--apple-subtext); font-weight:600; margin-bottom:8px;">🔍 ผลการค้นหา "${escapeHtml(query)}" — พบ ${matched.length} บิล</div>`;
+        head.innerHTML = `<div style="font-size:13px; color:var(--apple-subtext); font-weight:600; margin-bottom:8px;">${ic('search')}ผลการค้นหา "${escapeHtml(query)}" — พบ ${matched.length} บิล</div>`;
         resultDiv.appendChild(head);
 
         if (matched.length === 0) {
@@ -2412,8 +2503,8 @@
                     <div style="font-weight:800; font-size:17px; color:${r.voided ? 'var(--apple-subtext)' : 'var(--apple-blue)'};${r.voided ? ' text-decoration:line-through;' : ''}">${money(r.total || 0)} ฿</div>
                 </div>
                 <div style="font-size:13px; margin-top:8px; line-height:1.6;">${itemsText}</div>
-                ${(r.sellerName || r.staffName) ? `<div style="font-size:12px; color:var(--apple-subtext); margin-top:6px;">${r.sellerName ? '👤 ผู้ขาย: ' + escapeHtml(r.sellerName) : ''}${(r.sellerName && r.staffName) ? ' · ' : ''}${r.staffName ? '🧑‍💼 พนักงาน: ' + escapeHtml(r.staffName) : ''}</div>` : ''}
-                ${r.voided ? `<div style="font-size:12px; color:var(--apple-red); margin-top:6px;">🚫 ยกเลิกเมื่อ ${new Date(r.voidedAt).toLocaleString('th-TH')} · เหตุผล: ${escapeHtml(r.voidReason || '-')} · โดย ${escapeHtml(r.voidedBy || '-')}${r.cashReturned === 0 ? ' · ไม่มีเงินคืนเข้าเก๊ะ' : ''}</div>` : ''}
+                ${(r.sellerName || r.staffName) ? `<div style="font-size:12px; color:var(--apple-subtext); margin-top:6px;">${r.sellerName ? ic('user') + 'ผู้ขาย: ' + escapeHtml(r.sellerName) : ''}${(r.sellerName && r.staffName) ? ' · ' : ''}${r.staffName ? 'พนักงาน: ' + escapeHtml(r.staffName) : ''}</div>` : ''}
+                ${r.voided ? `<div style="font-size:12px; color:var(--apple-red); margin-top:6px;">${ic('ban')}ยกเลิกเมื่อ ${new Date(r.voidedAt).toLocaleString('th-TH')} · เหตุผล: ${escapeHtml(r.voidReason || '-')} · โดย ${escapeHtml(r.voidedBy || '-')}${r.cashReturned === 0 ? ' · ไม่มีเงินคืนเข้าเก๊ะ' : ''}</div>` : ''}
             `;
 
             const btnRow = document.createElement('div');
@@ -2423,7 +2514,7 @@
             const reprintBtn = document.createElement('button');
             reprintBtn.className = 'btn-tab';
             reprintBtn.style.flex = '1';
-            reprintBtn.textContent = '🖨️ พิมพ์ซ้ำ';
+            reprintBtn.innerHTML = ic('printer') + 'พิมพ์ซ้ำ';
             reprintBtn.addEventListener('click', () => reprintRecord(r));
             btnRow.appendChild(reprintBtn);
 
@@ -2431,7 +2522,7 @@
                 const voidBtn = document.createElement('button');
                 voidBtn.className = 'btn-tab';
                 voidBtn.style.cssText = 'flex:1; background:#ffe5e2; color:var(--apple-red);';
-                voidBtn.textContent = '🚫 ยกเลิกบิล';
+                voidBtn.innerHTML = ic('ban') + 'ยกเลิกบิล';
                 voidBtn.addEventListener('click', () => voidBill(r.ticketNo));
                 btnRow.appendChild(voidBtn);
             }
@@ -2507,21 +2598,21 @@
         if (Math.abs(diff) < 0.005) {
             box.style.background = '#e8f8ec';
             box.style.color = '#1d7a3a';
-            box.innerHTML = '✅ ยอดตรงพอดี ไม่ขาดไม่เกิน';
+            box.innerHTML = ic('check-circle') + 'ยอดตรงพอดี ไม่ขาดไม่เกิน';
         } else if (diff < 0) {
             box.style.background = '#ffe5e2';
             box.style.color = 'var(--apple-red)';
-            box.innerHTML = `⚠️ เงินขาด ${money(diff)} บาท<br><span style="font-weight:500; font-size:13px;">นับได้น้อยกว่าที่ระบบคำนวณ</span>`;
+            box.innerHTML = `${ic('alert')}เงินขาด ${money(diff)} บาท<br><span style="font-weight:500; font-size:13px;">นับได้น้อยกว่าที่ระบบคำนวณ</span>`;
         } else {
             box.style.background = '#fff8e5';
             box.style.color = '#8a6d1f';
-            box.innerHTML = `⚠️ เงินเกิน ${money(diff)} บาท<br><span style="font-weight:500; font-size:13px;">นับได้มากกว่าที่ระบบคำนวณ</span>`;
+            box.innerHTML = `${ic('alert')}เงินเกิน ${money(diff)} บาท<br><span style="font-weight:500; font-size:13px;">นับได้มากกว่าที่ระบบคำนวณ</span>`;
         }
     }
 
     function confirmCloseout() {
         const counted = parseFloat(document.getElementById('closeoutCounted').value);
-        if (isNaN(counted)) { alert('⚠️ กรุณากรอกยอดเงินที่นับได้จริงก่อน'); return; }
+        if (isNaN(counted)) { alert('กรุณากรอกยอดเงินที่นับได้จริงก่อน'); return; }
 
         const today = getLocalDateString();
         const all = purgeOldSales();
@@ -2574,7 +2665,7 @@
             sendLineNotification(cfg.webhookUrl, msg);
         }
 
-        alert(`✅ ปิดยอดประจำวันเรียบร้อยแล้ว\n\nระบบคำนวณ: ${money(expected)} บาท\nนับได้จริง: ${money(counted)} บาท\n${Math.abs(diff) < 0.005 ? 'ยอดตรงพอดี' : (diff < 0 ? 'ขาด ' : 'เกิน ') + money(Math.abs(diff)) + ' บาท'}`);
+        alert(`ปิดยอดประจำวันเรียบร้อยแล้ว\n\nระบบคำนวณ: ${money(expected)} บาท\nนับได้จริง: ${money(counted)} บาท\n${Math.abs(diff) < 0.005 ? 'ยอดตรงพอดี' : (diff < 0 ? 'ขาด ' : 'เกิน ') + money(Math.abs(diff)) + ' บาท'}`);
         closeCloseoutModal();
     }
 
@@ -2625,7 +2716,7 @@
                 if (!backup || !backup.version) throw new Error('ไฟล์ไม่ใช่ไฟล์สำรองของระบบนี้');
 
                 const count = backup.salesHistory ? (JSON.parse(backup.salesHistory) || []).length : 0;
-                if (!confirm(`⚠️ กู้คืนข้อมูลจากไฟล์นี้?\n\nวันที่สำรอง: ${new Date(backup.exportedAt).toLocaleString('th-TH')}\nประวัติการซื้อ: ${count} บิล\n\nข้อมูลปัจจุบันทั้งหมดจะถูกแทนที่!`)) {
+                if (!confirm(`กู้คืนข้อมูลจากไฟล์นี้?\n\nวันที่สำรอง: ${new Date(backup.exportedAt).toLocaleString('th-TH')}\nประวัติการซื้อ: ${count} บิล\n\nข้อมูลปัจจุบันทั้งหมดจะถูกแทนที่!`)) {
                     fileInput.value = '';
                     return;
                 }
@@ -2638,10 +2729,10 @@
                 if (backup.drawerLog) localStorage.setItem('rungnapa_drawer_log', backup.drawerLog);
                 if (backup.stock) localStorage.setItem(STORAGE_KEYS.stock, backup.stock);
 
-                alert('✅ กู้คืนข้อมูลเรียบร้อยแล้ว ระบบจะโหลดหน้าใหม่');
+                alert('กู้คืนข้อมูลเรียบร้อยแล้ว ระบบจะโหลดหน้าใหม่');
                 location.reload();
             } catch (err) {
-                alert('❌ กู้คืนไม่สำเร็จ: ' + (err.message || 'ไฟล์เสียหายหรือรูปแบบไม่ถูกต้อง'));
+                alert('กู้คืนไม่สำเร็จ: ' + (err.message || 'ไฟล์เสียหายหรือรูปแบบไม่ถูกต้อง'));
                 fileInput.value = '';
             }
         };
@@ -2656,7 +2747,7 @@
         const toAdd = PRICE_LIST_2569.filter(x => !existingNames.includes(x.name));
         const toUpdate = PRICE_LIST_2569.filter(x => existingNames.includes(x.name));
 
-        let msg = '📥 นำเข้ารายการราคาซื้อ (ช่อง "หน้าร้าน")\n\n';
+        let msg = 'นำเข้ารายการราคาซื้อ (ช่อง "หน้าร้าน")\n\n';
         if (toAdd.length) msg += `• เพิ่มใหม่ ${toAdd.length} รายการ\n`;
         if (toUpdate.length) msg += `• อัปเดตราคา ${toUpdate.length} รายการที่มีชื่อซ้ำ\n`;
         msg += '\nสินค้าเดิมที่ไม่อยู่ในรายการนี้จะไม่ถูกลบ\n\nยืนยันนำเข้า?';
@@ -2681,7 +2772,7 @@
         renderProducts();
         renderManagerProducts();
 
-        alert(`✅ นำเข้าเรียบร้อยแล้ว (รวม ${window.productList.length} รายการในระบบ)\n\n⚠️ "ปี๊บ" ราคายังเป็น 0 กรุณาแก้ไขราคาก่อนใช้งาน`);
+        alert(`นำเข้าเรียบร้อยแล้ว (รวม ${window.productList.length} รายการในระบบ)\n\n"ปี๊บ" ราคายังเป็น 0 กรุณาแก้ไขราคาก่อนใช้งาน`);
     }
 
     function renderManagerProducts() {
@@ -2691,7 +2782,7 @@
 
         if (!window.productList.length) {
             const tr = document.createElement('tr');
-            tr.innerHTML = '<td colspan="4" style="text-align:center; color:var(--apple-subtext); padding:24px 8px;">ยังไม่มีรายการสินค้า<br>กดปุ่ม "➕ เพิ่มสินค้าใหม่" ด้านบนเพื่อเริ่มต้น</td>';
+            tr.innerHTML = '<td colspan="4" style="text-align:center; color:var(--apple-subtext); padding:24px 8px;">ยังไม่มีรายการสินค้า<br>กดปุ่ม "เพิ่มสินค้าใหม่" ด้านบนเพื่อเริ่มต้น</td>';
             tbody.appendChild(tr);
             return;
         }
@@ -2720,12 +2811,12 @@
             tdActions.style.whiteSpace = 'nowrap';
 
             const editBtn = document.createElement('button');
-            editBtn.textContent = '✏️ แก้ไข';
+            editBtn.innerHTML = ic('pencil') + 'แก้ไข';
             editBtn.style.cssText = 'background:#e5f1ff; color:var(--apple-blue); border:none; border-radius:10px; padding:8px 12px; font-size:13px; font-weight:700; cursor:pointer; margin-right:6px;';
             editBtn.addEventListener('click', () => { triggerHaptic(); editProd(p.id, p.name, price, p.img); });
 
             const delBtn = document.createElement('button');
-            delBtn.textContent = '🗑️';
+            delBtn.innerHTML = ic('trash', 'solo');
             delBtn.title = 'ลบสินค้า';
             delBtn.style.cssText = 'background:#ffe5e2; color:var(--apple-red); border:none; border-radius:10px; padding:8px 10px; font-size:14px; cursor:pointer;';
             delBtn.addEventListener('click', () => { triggerHaptic(); deleteProd(p.id); });
@@ -2754,7 +2845,7 @@
         setProductImage(img || DEFAULT_PROD_ICON);
         document.getElementById('iconPicker').style.display = 'none';
 
-        document.getElementById('productModalTitle').innerText = "✏️ แก้ไขรายการสินค้า";
+        document.getElementById('productModalTitle').innerHTML = ic('pencil') + "แก้ไขรายการสินค้า";
         const saveBtn = document.getElementById('saveProdBtn');
         saveBtn.innerText = "อัปเดต";
         saveBtn.className = "btn btn-update";
@@ -2768,7 +2859,7 @@
         setProductImage(DEFAULT_PROD_ICON);
         document.getElementById('iconPicker').style.display = 'none';
 
-        document.getElementById('productModalTitle').innerText = "🏷️ เพิ่มสินค้าใหม่";
+        document.getElementById('productModalTitle').innerHTML = ic('tag') + "เพิ่มสินค้าใหม่";
         const saveBtn = document.getElementById('saveProdBtn');
         saveBtn.innerText = "บันทึก";
         saveBtn.className = "btn btn-add";
@@ -2783,11 +2874,11 @@
         const img = imgInput || DEFAULT_PROD_ICON;
 
         if (!name) {
-            alert('⚠️ กรุณากรอก "ชื่อสินค้า" ก่อนกดบันทึก');
+            alert('กรุณากรอก "ชื่อสินค้า" ก่อนกดบันทึก');
             return;
         }
         if (priceInput === "" || isNaN(price) || price < 0) {
-            alert('⚠️ กรุณากรอก "ราคา/กก." ให้ถูกต้อง');
+            alert('กรุณากรอก "ราคา/กก." ให้ถูกต้อง');
             return;
         }
 
@@ -2811,7 +2902,7 @@
 
         clearProductForm();
         closeProductModal();
-        alert('✅ บันทึกรายการสินค้าเรียบร้อยแล้ว!');
+        alert('บันทึกรายการสินค้าเรียบร้อยแล้ว!');
     }
 
     function deleteProd(prodId) {
@@ -2856,7 +2947,7 @@
 
             // ใช้แป้นตัวเลขป๊อบอัพ (นับเป็นใบ/เหรียญ จึงไม่ให้ใส่ทศนิยม)
             attachNumpad('denom_' + d, {
-                label: '🧮 จำนวนใบ/เหรียญ ของ ' + d.toLocaleString('th-TH') + ' บาท',
+                label: 'จำนวนใบ/เหรียญ ของ ' + d.toLocaleString('th-TH') + ' บาท',
                 allowDecimal: false,
                 quickValues: [
                     { label: '+1', value: 1, mode: 'add' },
@@ -2913,7 +3004,7 @@
         safeSetItem(STORAGE_KEYS.drawerConfig, JSON.stringify(cfg));
         document.getElementById('cashInDrawer').innerText = total.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 
-        alert('✅ บันทึกยอดนับเงินตั้งแก๊ะเรียบร้อยแล้ว: ' + total.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ฿');
+        alert('บันทึกยอดนับเงินตั้งแก๊ะเรียบร้อยแล้ว: ' + total.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ฿');
         closeDenomModal();
     }
 
@@ -3098,7 +3189,7 @@
         // ---- ส่วนที่ 3: ความเคลื่อนไหว (ขายออก / ปรับยอด) ----
         const moveRows = st.moves.slice(-30).reverse().map(m => {
             const t = new Date(m.ts);
-            const kind = m.type === 'sell' ? '📤 ขายออก' : '⚖️ ปรับยอด';
+            const kind = m.type === 'sell' ? ic('truck') + 'ขายออก' : ic('scale') + 'ปรับยอด';
             let detail = `${fmtKg(m.before)} → ${fmtKg(m.after)} กก.`;
             if (m.type === 'sell' && m.amount) detail += ` · ได้ ${fmtMoney(m.amount)} บ.`;
             if (m.party) detail += ` · ${escapeHtml(m.party)}`;
@@ -3119,15 +3210,15 @@
             <div style="font-size:28px; font-weight:800; color:#5856d6; margin:4px 0 2px 0;">${fmtMoney(totalValue)} บาท</div>
             <div style="font-size:12px; color:var(--apple-subtext); margin-bottom:10px;">มูลค่าโดยประมาณตามราคารับซื้อวันนี้ · เริ่มนับคลังเมื่อ ${escapeHtml(startedText)}${negCount ? ` · <b style="color:var(--apple-red);">ติดลบ ${negCount} รายการ</b>` : ''}</div>
             <div class="flexgap8" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-                <button class="btn" style="flex:1; min-width:140px; background:#5856d6; color:#fff;" onclick="openStockMoveModal('sell')">📤 ขายออก / ส่งโรงงาน</button>
-                <button class="btn" style="flex:1; min-width:140px; background:var(--apple-orange); color:#fff;" onclick="openStockMoveModal('adjust')">⚖️ ปรับยอดตามที่ชั่งจริง</button>
+                <button class="btn" style="flex:1; min-width:140px; background:#5856d6; color:#fff;" onclick="openStockMoveModal('sell')">${ic('truck')}ขายออก / ส่งโรงงาน</button>
+                <button class="btn" style="flex:1; min-width:140px; background:var(--apple-orange); color:#fff;" onclick="openStockMoveModal('adjust')">${ic('scale')}ปรับยอดตามที่ชั่งจริง</button>
             </div>
             <table class="cart-table" style="background:#fff; border-radius:12px;">
                 <thead><tr><th>สินค้า</th><th class="text-right">คงเหลือ (กก.)</th><th class="text-right">มูลค่า (บ.)</th></tr></thead>
                 <tbody>${balRows || '<tr><td colspan="3" style="text-align:center; color:#8e8e93;">ยังไม่มีสินค้า</td></tr>'}</tbody>
             </table>
 
-            ${sectionTitle('🧾 ตรวจสอบการรับซื้อ')}
+            ${sectionTitle(ic('receipt') + 'ตรวจสอบการรับซื้อ')}
             <div class="flexgap6" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
                 ${rangeBtn('today', 'วันนี้')}${rangeBtn('7d', '7 วัน')}${rangeBtn('month', 'เดือนนี้')}${rangeBtn('all', 'ทั้งหมด')}
             </div>
@@ -3142,14 +3233,14 @@
                 <tbody>${sumRows || '<tr><td colspan="5" style="text-align:center; color:#8e8e93;">ไม่มีการรับซื้อในช่วงนี้</td></tr>'}</tbody>
             </table>
 
-            ${lines.length ? sectionTitle('รายการทีละบรรทัด' + (filter ? ' · ' + escapeHtml(filter) + ` <button class="btn-tab" style="font-size:12px;" onclick="setStockFilter('')">✕ ดูทั้งหมด</button>` : '')) + `
+            ${lines.length ? sectionTitle('รายการทีละบรรทัด' + (filter ? ' · ' + escapeHtml(filter) + ` <button class="btn-tab" style="font-size:12px;" onclick="setStockFilter('')">${ic('x')}ดูทั้งหมด</button>` : '')) + `
             <table class="cart-table" style="background:#fff; border-radius:12px;">
                 <thead><tr><th>เวลา / ตั๋ว</th><th>สินค้า / ผู้ขาย</th><th class="text-right">กก. × ราคา</th><th class="text-right">ยอด</th></tr></thead>
                 <tbody>${lineRows}</tbody>
             </table>
             ${lines.length > LINE_CAP ? `<div style="font-size:12px; color:var(--apple-subtext); margin-top:6px;">แสดง ${LINE_CAP} บรรทัดล่าสุดจาก ${lines.length} บรรทัด เลือกช่วงวันที่ให้แคบลงเพื่อดูส่วนที่เหลือ</div>` : ''}` : ''}
 
-            ${sectionTitle('📒 ขายออก / ปรับยอด ล่าสุด')}
+            ${sectionTitle(ic('book') + 'ขายออก / ปรับยอด ล่าสุด')}
             <table class="cart-table" style="background:#fff; border-radius:12px;">
                 <tbody>${moveRows || '<tr><td colspan="3" style="text-align:center; color:#8e8e93;">ยังไม่มีการขายออกหรือปรับยอด</td></tr>'}</tbody>
             </table>`;
@@ -3159,7 +3250,7 @@
     function openStockMoveModal(type) {
         const st = loadStock();
         document.getElementById('stockMoveType').value = type;
-        document.getElementById('stockMoveTitle').textContent = type === 'sell' ? '📤 ขายออก / ส่งโรงงาน' : '⚖️ ปรับยอดตามที่ชั่งจริง';
+        document.getElementById('stockMoveTitle').innerHTML = type === 'sell' ? ic('truck') + 'ขายออก / ส่งโรงงาน' : ic('scale') + 'ปรับยอดตามที่ชั่งจริง';
         document.getElementById('stockMoveKgLabel').textContent = type === 'sell' ? 'น้ำหนักที่ขายออก (กก.)' : 'น้ำหนักที่ชั่งได้จริงตอนนี้ (กก.)';
         document.getElementById('stockSellFields').style.display = type === 'sell' ? '' : 'none';
         const sel = document.getElementById('stockMoveProduct');
@@ -3225,12 +3316,12 @@
         closeStockMoveModal();
         const cfg = window.posConfig || {};
         const summary = type === 'sell'
-            ? `📤 ขายออก ${name} ${fmtKg(kg)} กก.${move.amount ? ` ได้ ${fmtMoney(move.amount)} บาท` : ''}${move.party ? ' ให้ ' + move.party : ''}\nคงเหลือ ${fmtKg(move.after)} กก.`
-            : `⚖️ ปรับยอดคลัง ${name}\nระบบ ${fmtKg(before)} → ชั่งจริง ${fmtKg(move.after)} กก. (${change > 0 ? '+' : ''}${fmtKg(change)})`;
+            ? `ขายออก ${name} ${fmtKg(kg)} กก.${move.amount ? ` ได้ ${fmtMoney(move.amount)} บาท` : ''}${move.party ? ' ให้ ' + move.party : ''}\nคงเหลือ ${fmtKg(move.after)} กก.`
+            : `ปรับยอดคลัง ${name}\nระบบ ${fmtKg(before)} → ชั่งจริง ${fmtKg(move.after)} กก. (${change > 0 ? '+' : ''}${fmtKg(change)})`;
         if (cfg.webhookUrl) {
-            sendLineNotification(cfg.webhookUrl, summary + (move.note ? `\nหมายเหตุ: ${move.note}` : '') + (move.by ? `\nโดย: ${move.by}` : '') + `\n⏰ ${now.toLocaleString('th-TH')}`);
+            sendLineNotification(cfg.webhookUrl, (type === 'sell' ? '📤 ' : '⚖️ ') + summary + (move.note ? `\nหมายเหตุ: ${move.note}` : '') + (move.by ? `\nโดย: ${move.by}` : '') + `\n⏰ ${now.toLocaleString('th-TH')}`);
         }
-        alert('✅ บันทึกแล้ว\n' + summary);
+        alert('บันทึกแล้ว\n' + summary);
         renderStockPanel();
     }
 </script>
