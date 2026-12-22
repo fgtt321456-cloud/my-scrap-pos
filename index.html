@@ -2281,32 +2281,55 @@
         if (rec.voided) { alert('⚠️ บิลนี้ถูกยกเลิกไปแล้วเมื่อ ' + new Date(rec.voidedAt).toLocaleString('th-TH')); return; }
 
         const money = n => n.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2});
-        if (!confirm(`⚠️ ยกเลิกบิลเลขที่ ${ticketNo}?\n\nยอดเงิน: ${money(rec.total)} บาท\nเงิน ${money(rec.total)} บาท จะถูกคืนเข้าเก๊ะ\n\nบิลจะไม่ถูกลบ แต่จะถูกทำเครื่องหมายว่ายกเลิก`)) return;
+        const today = getLocalDateString();
+
+        // 🛡️ บิลที่ "ปิดยอดไปแล้ว" (บิลของวันก่อน หรือบิลวันนี้ที่เกิดก่อนการปิดยอดครั้งล่าสุด)
+        // ยอดเงินในเก๊ะถูกนับจริงหรือรีเซ็ตไปแล้ว การบวกเงินคืนอัตโนมัติจะทำให้ระบบมีเงินเกินกว่าเงินจริง
+        // จึงบวกเข้าเก๊ะเฉพาะเมื่อพนักงานยืนยันว่ามีเงินสดคืนเข้าเก๊ะตอนนี้จริงๆ
+        const lastCloseoutTs = getLastCloseoutTimestamp(today);
+        const settled = rec.date !== today || (lastCloseoutTs > (rec.timestamp || 0));
+
+        if (!confirm(`⚠️ ยกเลิกบิลเลขที่ ${ticketNo}?\n\nยอดเงิน: ${money(rec.total)} บาท\n`
+            + (settled ? 'บิลนี้ปิดยอดไปแล้ว ระบบจะถามต่อว่ามีเงินสดคืนเข้าเก๊ะหรือไม่\n' : `เงิน ${money(rec.total)} บาท จะถูกคืนเข้าเก๊ะ\n`)
+            + `\nบิลจะไม่ถูกลบ แต่จะถูกทำเครื่องหมายว่ายกเลิก`)) return;
 
         const reason = prompt('📝 เหตุผลที่ยกเลิก (เช่น ชั่งผิด, กดซ้ำ, ลูกค้าเปลี่ยนใจ):', '');
         if (reason === null) return; // กดยกเลิกตอนถามเหตุผล = ไม่ยกเลิกบิล
+
+        let returnCash = true;
+        if (settled) {
+            returnCash = confirm(`💵 บิล ${ticketNo} (${rec.date}) ปิดยอดไปแล้ว\n\n`
+                + `มีเงินสด ${money(rec.total)} บาท คืนเข้าเก๊ะตอนนี้จริงหรือไม่?\n\n`
+                + `• ตกลง = มีเงินคืนเข้าเก๊ะ (บวกเงินในเก๊ะ ${money(rec.total)} บาท)\n`
+                + `• ยกเลิก = ไม่มีเงินคืน ยกเลิกบิลอย่างเดียว ไม่แตะเงินในเก๊ะ`);
+        }
 
         // ทำเครื่องหมายยกเลิก (ไม่ลบข้อมูล)
         rec.voided = true;
         rec.voidedAt = Date.now();
         rec.voidReason = reason.trim() || '(ไม่ระบุเหตุผล)';
         rec.voidedBy = getStaffName() || '(ไม่ระบุ)';
-        saveSalesHistory(records);
+        rec.cashReturned = returnCash ? (rec.total || 0) : 0;
+        rec.cashReturnedDate = returnCash ? today : null; // ใช้แสดงในสรุปปิดยอดของวันที่เงินเข้าเก๊ะจริง
+        if (!saveSalesHistory(records)) return; // บันทึกไม่ได้ ห้ามแตะเงินในเก๊ะ
 
-        // คืนเงินกลับเข้าเก๊ะ
         const cfg = window.posConfig || {};
-        cfg.currentCash = roundMoney((parseFloat(cfg.currentCash) || 0) + (rec.total || 0));
-        window.posConfig = cfg;
-        safeSetItem(STORAGE_KEYS.drawerConfig, JSON.stringify(cfg));
-        document.getElementById('cashInDrawer').innerText = cfg.currentCash.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        if (returnCash) {
+            cfg.currentCash = roundMoney((parseFloat(cfg.currentCash) || 0) + (rec.total || 0));
+            window.posConfig = cfg;
+            safeSetItem(STORAGE_KEYS.drawerConfig, JSON.stringify(cfg));
+            document.getElementById('cashInDrawer').innerText = cfg.currentCash.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+
+        const cashLine = returnCash ? `คืนเงิน ${money(rec.total)} บาท เข้าเก๊ะ` : 'ไม่มีเงินคืนเข้าเก๊ะ (เงินในเก๊ะไม่เปลี่ยน)';
 
         // แจ้งเตือนเข้า LINE เพราะการยกเลิกบิลเป็นเรื่องที่เจ้าของร้านควรรู้ทันที
         if (cfg.webhookUrl) {
-            const msg = `🚫 ยกเลิกบิล #${ticketNo}\nยอดเงินที่คืนเข้าเก๊ะ: ${money(rec.total)} บาท\nเหตุผล: ${rec.voidReason}\nผู้ยกเลิก: ${rec.voidedBy}\n⏰ ${new Date().toLocaleString('th-TH')}`;
+            const msg = `🚫 ยกเลิกบิล #${ticketNo} (บิลวันที่ ${rec.date})\nยอดบิล: ${money(rec.total)} บาท\n${cashLine}\nเหตุผล: ${rec.voidReason}\nผู้ยกเลิก: ${rec.voidedBy}\n⏰ ${new Date().toLocaleString('th-TH')}`;
             sendLineNotification(cfg.webhookUrl, msg);
         }
 
-        alert(`✅ ยกเลิกบิล ${ticketNo} แล้ว\nคืนเงิน ${money(rec.total)} บาท เข้าเก๊ะเรียบร้อย`);
+        alert(`✅ ยกเลิกบิล ${ticketNo} แล้ว\n${cashLine}`);
 
         // รีเฟรชหน้าจอที่กำลังแสดงอยู่
         const searchVal = document.getElementById('searchTicket').value;
@@ -2363,7 +2386,7 @@
                 </div>
                 <div style="font-size:13px; margin-top:8px; line-height:1.6;">${itemsText}</div>
                 ${(r.sellerName || r.staffName) ? `<div style="font-size:12px; color:var(--apple-subtext); margin-top:6px;">${r.sellerName ? '👤 ผู้ขาย: ' + escapeHtml(r.sellerName) : ''}${(r.sellerName && r.staffName) ? ' · ' : ''}${r.staffName ? '🧑‍💼 พนักงาน: ' + escapeHtml(r.staffName) : ''}</div>` : ''}
-                ${r.voided ? `<div style="font-size:12px; color:var(--apple-red); margin-top:6px;">🚫 ยกเลิกเมื่อ ${new Date(r.voidedAt).toLocaleString('th-TH')} · เหตุผล: ${escapeHtml(r.voidReason || '-')} · โดย ${escapeHtml(r.voidedBy || '-')}</div>` : ''}
+                ${r.voided ? `<div style="font-size:12px; color:var(--apple-red); margin-top:6px;">🚫 ยกเลิกเมื่อ ${new Date(r.voidedAt).toLocaleString('th-TH')} · เหตุผล: ${escapeHtml(r.voidReason || '-')} · โดย ${escapeHtml(r.voidedBy || '-')}${r.cashReturned === 0 ? ' · ไม่มีเงินคืนเข้าเก๊ะ' : ''}</div>` : ''}
             `;
 
             const btnRow = document.createElement('div');
@@ -2398,13 +2421,28 @@
         return parseFloat(cfg.currentCash) || 0;
     }
 
+    // เวลาปิดยอดครั้งล่าสุดของวันที่ระบุ (0 = ยังไม่เคยปิดยอดวันนั้น)
+    function getLastCloseoutTimestamp(dateStr) {
+        let closeouts = [];
+        try { closeouts = JSON.parse(localStorage.getItem(STORAGE_KEYS.closeouts)) || []; } catch (e) {}
+        return closeouts.filter(c => c.date === dateStr).reduce((m, c) => Math.max(m, c.timestamp || 0), 0);
+    }
+
+    // เงินที่คืนเข้าเก๊ะวันนี้จากการยกเลิกบิลของวันก่อน (บิลวันนี้แสดงแยกอยู่แล้วในบรรทัด "บิลที่ยกเลิก")
+    function getOldBillRefundsToday(allRecords, today) {
+        const list = allRecords.filter(r => r.voided && r.cashReturnedDate === today && r.date !== today);
+        return { count: list.length, sum: roundMoney(list.reduce((s, r) => s + (r.cashReturned || 0), 0)) };
+    }
+
     function openCloseoutModal() {
         const today = getLocalDateString();
-        const records = purgeOldSales().filter(r => r.date === today);
+        const all = purgeOldSales();
+        const records = all.filter(r => r.date === today);
         const active = records.filter(r => !r.voided);
         const voided = records.filter(r => r.voided);
         const sumActive = active.reduce((s, r) => s + (r.total || 0), 0);
         const sumVoided = voided.reduce((s, r) => s + (r.total || 0), 0);
+        const oldRefunds = getOldBillRefundsToday(all, today);
         const cfg = window.posConfig || {};
         const opening = parseFloat(cfg.openingFloat) || 0;
         const expected = computeExpectedCash();
@@ -2415,6 +2453,7 @@
             <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span style="color:var(--apple-subtext);">เงินตั้งต้นในเก๊ะ</span><b>${money(opening)} ฿</b></div>
             <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span style="color:var(--apple-subtext);">จ่ายซื้อวันนี้ (${active.length} บิล)</span><b style="color:var(--apple-red);">−${money(sumActive)} ฿</b></div>
             ${voided.length ? `<div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span style="color:var(--apple-subtext);">บิลที่ยกเลิก (${voided.length} บิล)</span><b>${money(sumVoided)} ฿</b></div>` : ''}
+            ${oldRefunds.count ? `<div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span style="color:var(--apple-subtext);">เงินคืนจากบิลวันก่อนที่ยกเลิก (${oldRefunds.count} บิล)</span><b style="color:var(--apple-green);">+${money(oldRefunds.sum)} ฿</b></div>` : ''}
             <div style="border-top:1px solid #ddd; margin:8px 0;"></div>
             <div style="display:flex; justify-content:space-between; font-size:16px;"><span><b>ระบบคำนวณว่าควรมี</b></span><b style="color:var(--apple-blue);">${money(expected)} ฿</b></div>
         `;
@@ -2458,11 +2497,13 @@
         if (isNaN(counted)) { alert('⚠️ กรุณากรอกยอดเงินที่นับได้จริงก่อน'); return; }
 
         const today = getLocalDateString();
-        const records = purgeOldSales().filter(r => r.date === today && !r.voided);
+        const all = purgeOldSales();
+        const records = all.filter(r => r.date === today && !r.voided);
         const sumActive = records.reduce((s, r) => s + (r.total || 0), 0);
+        const oldRefunds = getOldBillRefundsToday(all, today);
         const cfg = window.posConfig || {};
         const expected = computeExpectedCash();
-        const diff = counted - expected;
+        const diff = roundMoney(counted - expected);
         const money = n => n.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2});
 
         // บันทึกประวัติการปิดยอด (เก็บย้อนหลัง 90 รายการ)
@@ -2472,6 +2513,7 @@
             date: today, timestamp: Date.now(),
             openingFloat: parseFloat(cfg.openingFloat) || 0,
             totalPurchased: sumActive, billCount: records.length,
+            oldBillRefunds: oldRefunds.sum, oldBillRefundCount: oldRefunds.count,
             expectedCash: expected, countedCash: counted, difference: diff,
             staffName: getStaffName() || '(ไม่ระบุ)'
         });
@@ -2494,6 +2536,7 @@
             const msg = `🔒 ปิดยอดประจำวัน ${today}\n━━━━━━━━━━━━━━\n`
                 + `เงินตั้งต้น: ${money(parseFloat(cfg.openingFloat) || 0)} บาท\n`
                 + `จ่ายซื้อ: ${money(sumActive)} บาท (${records.length} บิล)\n`
+                + (oldRefunds.count ? `เงินคืนจากบิลวันก่อนที่ยกเลิก: +${money(oldRefunds.sum)} บาท (${oldRefunds.count} บิล)\n` : '')
                 + `━━━━━━━━━━━━━━\n`
                 + `ระบบคำนวณ: ${money(expected)} บาท\n`
                 + `นับได้จริง: ${money(counted)} บาท\n`
