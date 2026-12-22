@@ -1947,7 +1947,7 @@
         // ยอดรวมทั้งสิ้น: ชิดขวา มีคำว่า "บาท"
         const totalLabel = "รวมทั้งสิ้น:";
         const totalValue = total.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2}) + " บาท";
-        const totalSpaces = Math.max(1, LINE_WIDTH - totalLabel.length - totalValue.length);
+        const totalSpaces = Math.max(1, LINE_WIDTH - thaiWidth(totalLabel) - thaiWidth(totalValue));
         t += totalLabel + ' '.repeat(totalSpaces) + totalValue + "\n";
         t += "-".repeat(LINE_WIDTH) + "\n";
 
@@ -1975,18 +1975,43 @@
         }
     }
 
+    // ความกว้างที่พิมพ์จริงบนเครื่องพิมพ์ (หน่วย: ช่องตัวอักษร)
+    // สระบน/ล่างและวรรณยุกต์ไทย (ั ิ ี ึ ื ุ ู ฺ ็ ่ ้ ๊ ๋ ์ ํ ๎) พิมพ์ซ้อนบนตัวอักษรข้างหน้า ไม่กินช่อง
+    // ถ้านับด้วย .length ตรงๆ คอลัมน์ที่มีคำไทยจะเยื้อง เช่น "น้ำหนัก" ยาว 7 แต่พิมพ์จริงแค่ 5 ช่อง
+    function isThaiCombining(ch) {
+        const c = ch.charCodeAt(0);
+        return c === 0x0E31 || (c >= 0x0E34 && c <= 0x0E3A) || (c >= 0x0E47 && c <= 0x0E4E);
+    }
+    function thaiWidth(str) {
+        let w = 0;
+        for (const ch of String(str)) if (!isThaiCombining(ch)) w++;
+        return w;
+    }
+    // ตัดข้อความให้พิมพ์ไม่เกิน width ช่อง โดยไม่ทิ้งสระ/วรรณยุกต์ที่ติดกับตัวอักษรตัวสุดท้าย
+    function cutToWidth(str, width) {
+        let w = 0, out = '';
+        for (const ch of String(str)) {
+            if (!isThaiCombining(ch)) { if (w >= width) break; w++; }
+            out += ch;
+        }
+        return out;
+    }
+
     // จัดคอลัมน์ข้อความให้ชิดซ้าย/กลาง/ขวา ภายในความกว้างที่กำหนด (ตัดถ้ายาวเกิน)
     function padColLeft(str, width) {
-        if (str.length >= width) return str.substring(0, width);
-        return str + ' '.repeat(width - str.length);
+        const w = thaiWidth(str);
+        if (w >= width) return cutToWidth(str, width);
+        return str + ' '.repeat(width - w);
     }
     function padColRight(str, width) {
-        if (str.length >= width) return str.substring(0, width);
-        return ' '.repeat(width - str.length) + str;
+        const w = thaiWidth(str);
+        if (w >= width) return cutToWidth(str, width);
+        return ' '.repeat(width - w) + str;
     }
     function padColCenter(str, width) {
-        if (str.length >= width) return str.substring(0, width);
-        const totalPad = width - str.length;
+        const w = thaiWidth(str);
+        if (w >= width) return cutToWidth(str, width);
+        const totalPad = width - w;
         const left = Math.floor(totalPad / 2);
         const right = totalPad - left;
         return ' '.repeat(left) + str + ' '.repeat(right);
