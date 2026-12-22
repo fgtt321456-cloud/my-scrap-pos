@@ -1,12 +1,17 @@
-// read-bill: รับรูปถ่ายบิลรับซื้อของเก่า (เขียนด้วยมือ) แล้วให้ Claude อ่านเป็นรายการ
+// read-bill: รับรูปถ่ายบิลรับซื้อของเก่า (เขียนด้วยมือ) แล้วให้ Gemini (Google, โควตาฟรี) อ่านเป็นรายการ
 // ชื่อสินค้า / น้ำหนักสุทธิ / ราคาต่อกก. / ยอดเงินแต่ละบรรทัด
 //
 // ความปลอดภัย:
-// - ANTHROPIC_API_KEY เก็บเป็น secret ของ Supabase เท่านั้น ไม่อยู่ในหน้าเว็บ
+// - GEMINI_API_KEY เก็บเป็น secret ของ Supabase เท่านั้น ไม่อยู่ในหน้าเว็บ
+// - โควตาฟรีของ Gemini: Google อาจนำรูป/ข้อความไปปรับปรุงบริการและให้คนตรวจดูได้ อย่าถ่ายข้อมูลส่วนตัวลูกค้า
 // - หน้าเว็บต้องส่งรหัสร้าน (header x-pos-code) ให้ตรงกับ secret POS_ACCESS_CODE
-//   กันคนนอกที่เห็นโค้ดหน้าเว็บมาเรียกใช้จนเสียค่า AI
+//   กันคนนอกที่เห็นโค้ดหน้าเว็บมาเรียกใช้จนโควตาฟรีหมด
 // - ผลลัพธ์เป็นแค่ "ข้อเสนอ" ให้พนักงานตรวจก่อนลงบิลเสมอ หน้าเว็บคำนวณยอดเงินเองอีกรอบ
-import Anthropic from "npm:@anthropic-ai/sdk";
+
+// Gemini Interactions API (REST) — https://ai.google.dev/gemini-api/docs/structured-output
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
+const GEMINI_MODEL = "gemini-helium"; // มีโควตาฟรี (ดูจำนวนครั้งต่อวันได้ใน Google AI Studio)
+const GEMINI_TIMEOUT_MS = 110_000;
 
 const ALLOWED_ORIGINS = new Set([
   "https://fgtt321456-cloud.github.io",
@@ -16,8 +21,6 @@ const ALLOWED_ORIGINS = new Set([
 const MEDIA_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_IMAGE_BASE64 = 7_000_000; // ราว 5 MB — หน้าเว็บย่อรูปก่อนส่งอยู่แล้ว
 const MAX_PRICE_ITEMS = 200;
-
-const client = new Anthropic(); // อ่าน ANTHROPIC_API_KEY จาก secret
 
 const SYSTEM_PROMPT = `คุณช่วยร้านรับซื้อของเก่า (ขวด กระดาษ เหล็ก กระป๋อง ฯลฯ) อ่านบิลที่เขียนด้วยลายมือภาษาไทย
 แต่ละบรรทัดของบิลมักมี: ชื่อสินค้า, น้ำหนัก (กก.), ราคาต่อกก. (บาท), ยอดเงิน — บางบรรทัดอาจเขียนไม่ครบ
@@ -39,14 +42,12 @@ const SYSTEM_PROMPT = `คุณช่วยร้านรับซื้อข
 
 const RESULT_SCHEMA = {
   type: "object",
-  additionalProperties: false,
   required: ["items", "warnings"],
   properties: {
     items: {
       type: "array",
       items: {
         type: "object",
-        additionalProperties: false,
         required: ["name", "nameSource", "netKg", "pricePerKg", "writtenTotal", "readText", "note"],
         properties: {
           name: { type: "string" },
@@ -99,8 +100,9 @@ Deno.serve(async (req: Request) => {
   if (!sameSecret(req.headers.get("x-pos-code") ?? "", expectedCode)) {
     return json({ error: "รหัสร้านไม่ถูกต้อง" }, 401, origin);
   }
-  if (!Deno.env.get("ANTHROPIC_API_KEY")) {
-    return json({ error: "ยังไม่ได้ใส่ ANTHROPIC_API_KEY ใน Supabase" }, 500, origin);
+  const apiKey = Deno.env.get("GEMINI_API_KEY") ?? "";
+  if (!apiKey) {
+    return json({ error: "ยังไม่ได้ใส่ GEMINI_API_KEY ใน Supabase" }, 500, origin);
   }
 
   let body: { imageBase64?: unknown; mediaType?: unknown; priceList?: unknown };
@@ -126,49 +128,59 @@ Deno.serve(async (req: Request) => {
 
   const priceText = priceList.map((p) => `- ${p.name}: ${p.price} บาท/กก.`).join("\n");
 
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), GEMINI_TIMEOUT_MS);
   try {
-    const response = await client.beta.messages.create({
-      model: "claude-opus-5-5",
-      max_tokens: 16000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: {
-        effort: "medium",
-        format: { type: "json_schema", schema: RESULT_SCHEMA },
+    const res = await fetch(GEMINI_URL, {
+      method: "POST",
+      headers: {
+        "x-goog-api-key": apiKey,
+        "Content-Type": "application/json",
+        "Api-Revision": "2026-05-20",
       },
-      system: SYSTEM_PROMPT,
-      messages: [
-        {
-          role: "user",
-          content: [
-            { type: "image", source: { type: "base64", media_type: mediaType, data: image } },
-            { type: "text", text: `รายการราคาวันนี้ (ชื่อ: ราคารับซื้อต่อกก.)\n${priceText}\n\nอ่านบิลในรูปตามกฎ` },
-          ],
-        },
-      ],
+      body: JSON.stringify({
+        model: GEMINI_MODEL,
+        store: false, // ไม่ต้องเก็บประวัติการคุยไว้ที่ Google
+        system_instruction: SYSTEM_PROMPT,
+        input: [
+          { type: "text", text: `รายการราคาวันนี้ (ชื่อ: ราคารับซื้อต่อกก.)\n${priceText}\n\nอ่านบิลในรูปตามกฎ` },
+          { type: "image", data: image, mime_type: mediaType },
+        ],
+        generation_config: { thinking_level: "medium", max_output_tokens: 16000 },
+        response_format: { type: "text", mime_type: "application/json", schema: RESULT_SCHEMA },
+      }),
+      signal: ctrl.signal,
     });
 
-    if (response.stop_reason === "refusal") {
-      return json({ error: "AI ปฏิเสธการอ่านรูปนี้ ลองถ่ายใหม่ให้เห็นเฉพาะบิล" }, 422, origin);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const msg = String(data?.error?.message ?? "");
+      console.error("Gemini error", res.status, msg);
+      if (res.status === 429) return json({ error: "โควตาฟรีของวันนี้หมดแล้ว หรือส่งถี่เกินไป ลองใหม่ภายหลัง" }, 503, origin);
+      if (res.status === 400 && /api key/i.test(msg)) return json({ error: "GEMINI_API_KEY ไม่ถูกต้อง" }, 500, origin);
+      if (res.status === 401 || res.status === 403) return json({ error: "GEMINI_API_KEY ไม่ถูกต้อง หรือไม่มีสิทธิ์ใช้รุ่นนี้" }, 500, origin);
+      return json({ error: `AI ขัดข้อง (${res.status})` }, 502, origin);
     }
-    if (response.stop_reason === "max_tokens") {
-      return json({ error: "บิลยาวเกินไป ลองถ่ายทีละครึ่งใบ" }, 422, origin);
-    }
-    const text = response.content.find((b: { type: string }) => b.type === "text") as { text: string } | undefined;
+    if (data.status === "incomplete") return json({ error: "บิลยาวเกินไป ลองถ่ายทีละครึ่งใบ" }, 422, origin);
+    if (data.status !== "completed") return json({ error: "AI อ่านรูปนี้ไม่ได้ ลองถ่ายใหม่ให้เห็นเฉพาะบิล" }, 422, origin);
+
+    const outputs = (Array.isArray(data.steps) ? data.steps : []).filter((st: { type?: string }) => st?.type === "model_output");
+    const last = outputs[outputs.length - 1];
+    const text = (Array.isArray(last?.content) ? last.content : [])
+      .filter((c: { type?: string }) => c?.type === "text")
+      .map((c: { text?: string }) => c.text ?? "")
+      .join("");
     if (!text) return json({ error: "AI ไม่ได้ส่งผลลัพธ์กลับมา" }, 502, origin);
 
-    const parsed = JSON.parse(text.text);
-    return json({ ...parsed, model: response.model }, 200, origin);
+    const parsed = JSON.parse(text);
+    return json({ items: parsed.items ?? [], warnings: parsed.warnings ?? [], model: data.model ?? GEMINI_MODEL }, 200, origin);
   } catch (err) {
-    if (err instanceof Anthropic.AuthenticationError) {
-      return json({ error: "API key ของ AI ไม่ถูกต้อง" }, 500, origin);
-    } else if (err instanceof Anthropic.RateLimitError) {
-      return json({ error: "AI ไม่ว่างชั่วคราว ลองใหม่ในอีกสักครู่" }, 503, origin);
-    } else if (err instanceof Anthropic.APIError) {
-      console.error("Anthropic API error", err.status, err.message);
-      return json({ error: `AI ขัดข้อง (${err.status ?? "?"})` }, 502, origin);
+    if (err instanceof DOMException && err.name === "AbortError") {
+      return json({ error: "AI ใช้เวลานานเกินไป ลองถ่ายใหม่อีกครั้ง" }, 504, origin);
     }
     console.error("read-bill failed", err);
     return json({ error: "อ่านบิลไม่สำเร็จ" }, 500, origin);
+  } finally {
+    clearTimeout(timer);
   }
 });
