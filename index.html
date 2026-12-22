@@ -387,6 +387,7 @@
             <button class="btn-tab" id="btnRepMonthly" onclick="loadReport('monthly')">📅 สรุปรายเดือน</button>
             <button class="btn-tab" id="btnRepProduct" onclick="loadReport('product')">📦 สรุปแยกสินค้า</button>
             <button class="btn-tab" id="btnRepAll" onclick="loadReport('all')">📋 รายการทั้งหมด</button>
+            <button class="btn-tab" id="btnRepStock" onclick="loadReport('stock')">🏭 คลังสินค้า</button>
         </div>
         <div id="reportResult" style="background:#f2f2f7; padding:14px; border-radius:14px; min-height:100px;">
             <p style="text-align: center; color: var(--apple-subtext);">กดเลือกเมนูด้านบนเพื่อเรียกดูรายงานสรุปยอด</p>
@@ -520,6 +521,25 @@
     </div>
 </div>
 
+<!-- Modal คลังสินค้า: ขายออก / ปรับยอดตามที่ชั่งจริง -->
+<div class="modal" id="stockMoveModal">
+    <div class="modal-box">
+        <h3 style="margin-top:0;" id="stockMoveTitle">📤 ขายออก / ส่งโรงงาน</h3>
+        <input type="hidden" id="stockMoveType" value="sell">
+        <div class="field" style="margin-bottom:8px;"><label>สินค้า</label>
+            <select id="stockMoveProduct" onchange="updateStockMoveHint()" style="padding:10px; border:1px solid #d1d1d6; border-radius:10px; font-size:15px; background:#fafafa;"></select></div>
+        <div class="field" style="margin-bottom:8px;"><label id="stockMoveKgLabel">น้ำหนักที่ขายออก (กก.)</label><input type="number" id="stockMoveKg" step="any" inputmode="decimal" oninput="updateStockMoveHint()"></div>
+        <div id="stockMoveHint" style="font-size:13px; background:#f2f2f7; border-radius:10px; padding:8px 12px; margin-bottom:8px;"></div>
+        <div id="stockSellFields">
+            <div class="field" style="margin-bottom:8px;"><label>ราคาขายต่อกก. (ไม่บังคับ)</label><input type="number" id="stockMovePrice" step="any" inputmode="decimal" oninput="updateStockMoveHint()"></div>
+            <div class="field" style="margin-bottom:8px;"><label>ขายให้ (เช่น ชื่อโรงงาน / คนรับซื้อ)</label><input type="text" id="stockMoveParty"></div>
+        </div>
+        <div class="field" style="margin-bottom:15px;"><label>หมายเหตุ</label><input type="text" id="stockMoveNote"></div>
+        <button class="btn btn-add" onclick="saveStockMove()">บันทึก</button>
+        <button class="btn" style="background:#e5e5ea; color:#3a3a3c; margin-top:6px;" onclick="closeStockMoveModal()">ยกเลิก</button>
+    </div>
+</div>
+
 <!-- Modal เพิ่ม/แก้ไขสินค้า -->
 <div class="modal" id="productModal">
     <div class="modal-box">
@@ -551,7 +571,8 @@
         drawerConfig: 'rungnapa_drawer_config',
         salesHistory: 'rungnapa_sales_history',
         ticketCounter: 'rungnapa_ticket_counter',
-        closeouts: 'rungnapa_closeouts'
+        closeouts: 'rungnapa_closeouts',
+        stock: 'rungnapa_stock'
     };
     // เก็บข้อมูลการขายไว้ "เดือนปัจจุบัน + เดือนก่อนหน้า" เท่านั้น พอครบเดือนก่อนหน้าจะถูกลบทิ้งอัตโนมัติ
     // (เปลี่ยนจากเดิมที่นับเป็นจำนวนวันคงที่ มาเป็นตามรอบเดือนปฏิทินจริง ตามที่ขอ)
@@ -1237,6 +1258,7 @@
         loadDrawerConfig();
         applyBandMode();
         purgeOldSales();
+        ensureStockStarted();
         checkStorageUsage(); // เดิมฟังก์ชันนี้ไม่เคยถูกเรียก คำเตือนพื้นที่ใกล้เต็มจึงไม่เคยขึ้น
         checkDailyCashReset();
         setInterval(checkDailyCashReset, 60 * 1000); // เช็คทุก 1 นาที เผื่อแท็บเปิดค้างจนถึง 23:55
@@ -1439,6 +1461,7 @@
                     + 'รายการในตะกร้ายังอยู่ครบ กดจ่ายเงินใหม่ได้หลังแก้ไขแล้ว');
                 return;
             }
+            stockApplyItems(printItems, +1); // 🏭 รับซื้อเข้าคลัง
 
             window.posConfig.currentCash = currentCash;
             safeSetItem(STORAGE_KEYS.drawerConfig, JSON.stringify(window.posConfig));
@@ -1990,10 +2013,10 @@
     }
 
     function loadReport(type) {
-        ['btnRepDaily', 'btnRepMonthly', 'btnRepProduct', 'btnRepAll'].forEach(id => {
+        ['btnRepDaily', 'btnRepMonthly', 'btnRepProduct', 'btnRepAll', 'btnRepStock'].forEach(id => {
             document.getElementById(id).classList.remove('active');
         });
-        const btnMap = { daily: 'btnRepDaily', monthly: 'btnRepMonthly', product: 'btnRepProduct', all: 'btnRepAll' };
+        const btnMap = { daily: 'btnRepDaily', monthly: 'btnRepMonthly', product: 'btnRepProduct', all: 'btnRepAll', stock: 'btnRepStock' };
         if (btnMap[type]) document.getElementById(btnMap[type]).classList.add('active');
 
         const resultDiv = document.getElementById('reportResult');
@@ -2003,6 +2026,8 @@
         const records = purgeOldSales();
         window.lastReportData = null; // เคลียร์ก่อนทุกครั้ง กันส่งรายงานเก่าซ้ำ
         lineBox.style.display = 'none';
+
+        if (type === 'stock') { renderStockPanel(); return; }
 
         if (records.length === 0) {
             resultDiv.innerHTML = "<p style='text-align:center; color:var(--apple-subtext);'>ยังไม่มีประวัติการรับซื้อ (เก็บย้อนหลังไว้ " + (RETENTION_MONTHS_BACK + 1) + " เดือนล่าสุด)</p>";
@@ -2312,6 +2337,8 @@
         rec.cashReturned = returnCash ? (rec.total || 0) : 0;
         rec.cashReturnedDate = returnCash ? today : null; // ใช้แสดงในสรุปปิดยอดของวันที่เงินเข้าเก๊ะจริง
         if (!saveSalesHistory(records)) return; // บันทึกไม่ได้ ห้ามแตะเงินในเก๊ะ
+        // 🏭 เอาของออกจากคลัง เฉพาะบิลที่เกิดหลังเริ่มใช้ระบบคลัง (บิลก่อนหน้านั้นไม่เคยถูกนับเข้าคลัง)
+        if ((rec.timestamp || 0) >= loadStock().startedAt) stockApplyItems(rec.items, -1);
 
         const cfg = window.posConfig || {};
         if (returnCash) {
@@ -2563,7 +2590,8 @@
             salesHistory: localStorage.getItem(STORAGE_KEYS.salesHistory),
             ticketCounter: localStorage.getItem(STORAGE_KEYS.ticketCounter),
             closeouts: localStorage.getItem(STORAGE_KEYS.closeouts),
-            drawerLog: localStorage.getItem('rungnapa_drawer_log')
+            drawerLog: localStorage.getItem('rungnapa_drawer_log'),
+            stock: localStorage.getItem(STORAGE_KEYS.stock)
         };
         const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
         const filename = `สำรองข้อมูล_POS_${getLocalDateString()}.json`;
@@ -2608,6 +2636,7 @@
                 if (backup.ticketCounter) localStorage.setItem(STORAGE_KEYS.ticketCounter, backup.ticketCounter);
                 if (backup.closeouts) localStorage.setItem(STORAGE_KEYS.closeouts, backup.closeouts);
                 if (backup.drawerLog) localStorage.setItem('rungnapa_drawer_log', backup.drawerLog);
+                if (backup.stock) localStorage.setItem(STORAGE_KEYS.stock, backup.stock);
 
                 alert('✅ กู้คืนข้อมูลเรียบร้อยแล้ว ระบบจะโหลดหน้าใหม่');
                 location.reload();
@@ -2925,6 +2954,284 @@
         applyBandMode(); // ปรับ layout ตามค่าแถบจอเสียทันที
         alert('บันทึกการตั้งค่าเรียบร้อยแล้ว');
         closeModal();
+    }
+    // ==========================================================================
+    // 🏭 ระบบคลังสินค้า
+    // ==========================================================================
+    // ยอดคงเหลือเก็บแยกจากประวัติบิล (rungnapa_stock) เพราะประวัติบิลถูกลบอัตโนมัติเมื่อเกิน 2 เดือน
+    // • รับซื้อ = เพิ่มเข้าคลังอัตโนมัติ  • ยกเลิกบิล = เอาออกจากคลังอัตโนมัติ
+    // • ขายออก/ส่งโรงงาน และ ปรับยอดตามที่ชั่งจริง = ผู้จัดการบันทึกเอง (มีบันทึกความเคลื่อนไหวไว้ตรวจย้อนหลัง)
+    // ไม่แตะเงินในเก๊ะ (เงินขายของให้โรงงานอาจไม่ได้เข้าเก๊ะ)
+    const STOCK_MOVES_MAX = 1000;
+
+    function roundKg(n) {
+        return Math.round(Number(((parseFloat(n) || 0) * 1000).toPrecision(12))) / 1000;
+    }
+    function fmtKg(n) {
+        return (parseFloat(n) || 0).toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    }
+    function fmtMoney(n) {
+        return (parseFloat(n) || 0).toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    }
+
+    function loadStock() {
+        let st = null;
+        try { st = JSON.parse(localStorage.getItem(STORAGE_KEYS.stock)); } catch (e) {}
+        if (!st || typeof st !== 'object') st = {};
+        if (!st.startedAt) st.startedAt = Date.now();
+        if (!st.balances || typeof st.balances !== 'object') st.balances = {};
+        if (!Array.isArray(st.moves)) st.moves = [];
+        return st;
+    }
+    function saveStock(st) {
+        if (st.moves.length > STOCK_MOVES_MAX) st.moves = st.moves.slice(-STOCK_MOVES_MAX);
+        return safeSetItem(STORAGE_KEYS.stock, JSON.stringify(st));
+    }
+    // จดเวลาที่เริ่มใช้ระบบคลังไว้ตั้งแต่เปิดหน้าครั้งแรก บิลก่อนเวลานี้ไม่นับเข้าคลัง
+    function ensureStockStarted() {
+        if (!localStorage.getItem(STORAGE_KEYS.stock)) saveStock(loadStock());
+    }
+    // sign = +1 รับซื้อเข้า, -1 ยกเลิกบิล
+    function stockApplyItems(items, sign) {
+        const st = loadStock();
+        (items || []).forEach(i => {
+            const name = String(i.name || '').trim();
+            if (!name) return;
+            st.balances[name] = roundKg((parseFloat(st.balances[name]) || 0) + sign * (parseFloat(i.net) || 0));
+        });
+        return saveStock(st);
+    }
+
+    function stockProductNames(st) {
+        const names = (window.productList || []).map(p => p.name);
+        Object.keys(st.balances).forEach(n => {
+            if (names.indexOf(n) === -1 && Math.abs(st.balances[n]) > 0.0005) names.push(n);
+        });
+        return names;
+    }
+    function todayBuyPrice(name) {
+        const p = (window.productList || []).find(x => x.name === name);
+        return p ? (parseFloat(p.price) || 0) : 0;
+    }
+
+    // ---------- ช่วงวันที่ของประวัติรับซื้อ ----------
+    function setStockRange(kind) {
+        const now = new Date();
+        const today = getLocalDateString(now);
+        let from = today;
+        if (kind === '7d') { const d = new Date(now); d.setDate(d.getDate() - 6); from = getLocalDateString(d); }
+        else if (kind === 'month') from = getLocalMonthString(now) + '-01';
+        else if (kind === 'all') from = '2000-01-01';
+        window._stockRange = { from, to: today, kind };
+        renderStockPanel();
+    }
+    function setStockRangeCustom() {
+        const from = document.getElementById('stockFrom').value;
+        const to = document.getElementById('stockTo').value;
+        if (!from || !to) return;
+        window._stockRange = { from: from <= to ? from : to, to: from <= to ? to : from, kind: 'custom' };
+        renderStockPanel();
+    }
+    function setStockFilter(name) {
+        window._stockFilter = name;
+        renderStockPanel();
+    }
+
+    function renderStockPanel() {
+        const div = document.getElementById('reportResult');
+        const st = loadStock();
+        const today = getLocalDateString();
+        if (!window._stockRange) window._stockRange = { from: today, to: today, kind: 'today' };
+        const range = window._stockRange;
+        const filter = window._stockFilter || '';
+        const names = stockProductNames(st);
+
+        // ---- ส่วนที่ 1: ยอดคงเหลือ ----
+        let totalValue = 0, negCount = 0;
+        const balRows = names.map(n => {
+            const kg = roundKg(st.balances[n] || 0);
+            const val = roundMoney(Math.max(kg, 0) * todayBuyPrice(n));
+            totalValue += val;
+            if (kg < 0) negCount++;
+            const kgStyle = kg < 0 ? 'color:var(--apple-red); font-weight:700;' : (kg > 0 ? 'font-weight:700;' : 'color:#8e8e93;');
+            return `<tr><td>${escapeHtml(n)}${kg < 0 ? ' <span style="font-size:11px; color:var(--apple-red);">ติดลบ ควรปรับยอด</span>' : ''}</td>
+                <td class="text-right" style="${kgStyle}">${fmtKg(kg)}</td>
+                <td class="text-right">${val ? fmtMoney(val) : '-'}</td></tr>`;
+        }).join('');
+
+        // ---- ส่วนที่ 2: ประวัติรับซื้อตามช่วงวันที่ ----
+        const all = loadSalesHistory();
+        const inRange = all.filter(r => r.date >= range.from && r.date <= range.to);
+        const bills = inRange.filter(r => !r.voided);
+        const voidedInRange = inRange.length - bills.length;
+        const sum = {};
+        const lines = [];
+        bills.forEach(r => (r.items || []).forEach(i => {
+            if (!sum[i.name]) sum[i.name] = { kg: 0, amount: 0, tickets: new Set() };
+            sum[i.name].kg += parseFloat(i.net) || 0;
+            sum[i.name].amount += parseFloat(i.subtotal) || 0;
+            sum[i.name].tickets.add(r.ticketNo);
+            if (!filter || i.name === filter) lines.push({ r, i });
+        }));
+        const sumNames = Object.keys(sum).sort((a, b) => sum[b].amount - sum[a].amount);
+        const grandKg = sumNames.reduce((s, n) => s + sum[n].kg, 0);
+        const grandAmt = sumNames.reduce((s, n) => s + sum[n].amount, 0);
+        const sumRows = sumNames.map(n => {
+            const avg = sum[n].kg > 0 ? sum[n].amount / sum[n].kg : 0;
+            return `<tr style="cursor:pointer;${filter === n ? ' background:#e8f0fe;' : ''}" onclick="setStockFilter(${escapeHtml(JSON.stringify(filter === n ? '' : n))})">
+                <td>${escapeHtml(n)}</td><td class="text-right">${fmtKg(sum[n].kg)}</td>
+                <td class="text-right">${fmtMoney(sum[n].amount)}</td>
+                <td class="text-right">${fmtMoney(avg)}</td><td class="text-right">${sum[n].tickets.size}</td></tr>`;
+        }).join('');
+
+        lines.sort((a, b) => (b.r.timestamp || 0) - (a.r.timestamp || 0));
+        const LINE_CAP = 300;
+        const lineRows = lines.slice(0, LINE_CAP).map(({ r, i }) => {
+            const t = r.timestamp ? new Date(r.timestamp) : null;
+            const when = t ? t.toLocaleDateString('th-TH', {day: 'numeric', month: 'short'}) + ' ' + t.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit'}) : r.date;
+            return `<tr><td style="white-space:nowrap;">${escapeHtml(when)}<div style="font-size:11px; color:#8e8e93;">${escapeHtml(r.ticketNo || '')}</div></td>
+                <td>${escapeHtml(i.name)}${r.sellerName ? '<div style="font-size:11px; color:#8e8e93;">' + escapeHtml(r.sellerName) + '</div>' : ''}</td>
+                <td class="text-right">${fmtKg(i.net)} × ${fmtMoney(i.price)}</td>
+                <td class="text-right">${fmtMoney(i.subtotal)}</td></tr>`;
+        }).join('');
+
+        // ---- ส่วนที่ 3: ความเคลื่อนไหว (ขายออก / ปรับยอด) ----
+        const moveRows = st.moves.slice(-30).reverse().map(m => {
+            const t = new Date(m.ts);
+            const kind = m.type === 'sell' ? '📤 ขายออก' : '⚖️ ปรับยอด';
+            let detail = `${fmtKg(m.before)} → ${fmtKg(m.after)} กก.`;
+            if (m.type === 'sell' && m.amount) detail += ` · ได้ ${fmtMoney(m.amount)} บ.`;
+            if (m.party) detail += ` · ${escapeHtml(m.party)}`;
+            if (m.note) detail += ` · ${escapeHtml(m.note)}`;
+            if (m.by) detail += ` · โดย ${escapeHtml(m.by)}`;
+            return `<tr><td style="white-space:nowrap;">${kind}<div style="font-size:11px; color:#8e8e93;">${escapeHtml(t.toLocaleDateString('th-TH', {day: 'numeric', month: 'short'}))}</div></td>
+                <td><b>${escapeHtml(m.name)}</b><div style="font-size:12px; color:#636366;">${detail}</div></td>
+                <td class="text-right" style="white-space:nowrap; font-weight:700; color:${m.kg < 0 ? 'var(--apple-red)' : 'var(--apple-green)'};">${m.kg > 0 ? '+' : ''}${fmtKg(m.kg)}</td></tr>`;
+        }).join('');
+
+        const rangeBtn = (kind, label) => `<button class="btn-tab${range.kind === kind ? ' active' : ''}" onclick="setStockRange('${kind}')">${label}</button>`;
+        const rangeLabel = range.kind === 'all' ? 'ทั้งหมดที่ยังเก็บไว้' : (range.from === range.to ? range.from : range.from + ' ถึง ' + range.to);
+        const sectionTitle = t => `<div style="font-size:15px; font-weight:700; margin:18px 0 8px 0;">${t}</div>`;
+        const startedText = new Date(st.startedAt).toLocaleString('th-TH', {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+
+        div.innerHTML = `
+            <div style="font-size:13px; color:var(--apple-subtext); font-weight:600;">คลังสินค้า · ยอดคงเหลือตอนนี้</div>
+            <div style="font-size:28px; font-weight:800; color:#5856d6; margin:4px 0 2px 0;">${fmtMoney(totalValue)} บาท</div>
+            <div style="font-size:12px; color:var(--apple-subtext); margin-bottom:10px;">มูลค่าโดยประมาณตามราคารับซื้อวันนี้ · เริ่มนับคลังเมื่อ ${escapeHtml(startedText)}${negCount ? ` · <b style="color:var(--apple-red);">ติดลบ ${negCount} รายการ</b>` : ''}</div>
+            <div class="flexgap8" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <button class="btn" style="flex:1; min-width:140px; background:#5856d6; color:#fff;" onclick="openStockMoveModal('sell')">📤 ขายออก / ส่งโรงงาน</button>
+                <button class="btn" style="flex:1; min-width:140px; background:var(--apple-orange); color:#fff;" onclick="openStockMoveModal('adjust')">⚖️ ปรับยอดตามที่ชั่งจริง</button>
+            </div>
+            <table class="cart-table" style="background:#fff; border-radius:12px;">
+                <thead><tr><th>สินค้า</th><th class="text-right">คงเหลือ (กก.)</th><th class="text-right">มูลค่า (บ.)</th></tr></thead>
+                <tbody>${balRows || '<tr><td colspan="3" style="text-align:center; color:#8e8e93;">ยังไม่มีสินค้า</td></tr>'}</tbody>
+            </table>
+
+            ${sectionTitle('🧾 ตรวจสอบการรับซื้อ')}
+            <div class="flexgap6" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                ${rangeBtn('today', 'วันนี้')}${rangeBtn('7d', '7 วัน')}${rangeBtn('month', 'เดือนนี้')}${rangeBtn('all', 'ทั้งหมด')}
+            </div>
+            <div class="flexgap6" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:8px; font-size:13px;">
+                <input type="date" id="stockFrom" value="${range.kind === 'all' ? '' : range.from}" onchange="setStockRangeCustom()" style="padding:6px 8px; border:1px solid #d1d1d6; border-radius:8px;">
+                ถึง
+                <input type="date" id="stockTo" value="${range.to}" onchange="setStockRangeCustom()" style="padding:6px 8px; border:1px solid #d1d1d6; border-radius:8px;">
+            </div>
+            <div style="font-size:12px; color:var(--apple-subtext); margin-bottom:8px;">${escapeHtml(rangeLabel)} · ${bills.length} บิล · ${fmtKg(grandKg)} กก. · ${fmtMoney(grandAmt)} บาท${voidedInRange ? ` · ยกเลิก ${voidedInRange} บิล (ไม่นับ)` : ''}<br>ดูย้อนหลังได้ ${RETENTION_MONTHS_BACK + 1} เดือน · แตะชื่อสินค้าเพื่อดูเฉพาะสินค้านั้น</div>
+            <table class="cart-table" style="background:#fff; border-radius:12px;">
+                <thead><tr><th>สินค้า</th><th class="text-right">กก.</th><th class="text-right">ยอดเงิน</th><th class="text-right">เฉลี่ย/กก.</th><th class="text-right">บิล</th></tr></thead>
+                <tbody>${sumRows || '<tr><td colspan="5" style="text-align:center; color:#8e8e93;">ไม่มีการรับซื้อในช่วงนี้</td></tr>'}</tbody>
+            </table>
+
+            ${lines.length ? sectionTitle('รายการทีละบรรทัด' + (filter ? ' · ' + escapeHtml(filter) + ` <button class="btn-tab" style="font-size:12px;" onclick="setStockFilter('')">✕ ดูทั้งหมด</button>` : '')) + `
+            <table class="cart-table" style="background:#fff; border-radius:12px;">
+                <thead><tr><th>เวลา / ตั๋ว</th><th>สินค้า / ผู้ขาย</th><th class="text-right">กก. × ราคา</th><th class="text-right">ยอด</th></tr></thead>
+                <tbody>${lineRows}</tbody>
+            </table>
+            ${lines.length > LINE_CAP ? `<div style="font-size:12px; color:var(--apple-subtext); margin-top:6px;">แสดง ${LINE_CAP} บรรทัดล่าสุดจาก ${lines.length} บรรทัด เลือกช่วงวันที่ให้แคบลงเพื่อดูส่วนที่เหลือ</div>` : ''}` : ''}
+
+            ${sectionTitle('📒 ขายออก / ปรับยอด ล่าสุด')}
+            <table class="cart-table" style="background:#fff; border-radius:12px;">
+                <tbody>${moveRows || '<tr><td colspan="3" style="text-align:center; color:#8e8e93;">ยังไม่มีการขายออกหรือปรับยอด</td></tr>'}</tbody>
+            </table>`;
+    }
+
+    // ---------- หน้าต่างขายออก / ปรับยอด ----------
+    function openStockMoveModal(type) {
+        const st = loadStock();
+        document.getElementById('stockMoveType').value = type;
+        document.getElementById('stockMoveTitle').textContent = type === 'sell' ? '📤 ขายออก / ส่งโรงงาน' : '⚖️ ปรับยอดตามที่ชั่งจริง';
+        document.getElementById('stockMoveKgLabel').textContent = type === 'sell' ? 'น้ำหนักที่ขายออก (กก.)' : 'น้ำหนักที่ชั่งได้จริงตอนนี้ (กก.)';
+        document.getElementById('stockSellFields').style.display = type === 'sell' ? '' : 'none';
+        const sel = document.getElementById('stockMoveProduct');
+        sel.innerHTML = '<option value="">— เลือกสินค้า —</option>' + stockProductNames(st).map(n =>
+            `<option value="${escapeHtml(n)}">${escapeHtml(n)} (คงเหลือ ${fmtKg(st.balances[n] || 0)} กก.)</option>`).join('');
+        if (window._stockFilter) sel.value = window._stockFilter;
+        ['stockMoveKg', 'stockMovePrice', 'stockMoveParty', 'stockMoveNote'].forEach(id => { document.getElementById(id).value = ''; });
+        updateStockMoveHint();
+        document.getElementById('stockMoveModal').style.display = 'flex';
+    }
+    function closeStockMoveModal() {
+        document.getElementById('stockMoveModal').style.display = 'none';
+    }
+    function updateStockMoveHint() {
+        const type = document.getElementById('stockMoveType').value;
+        const name = document.getElementById('stockMoveProduct').value;
+        const hint = document.getElementById('stockMoveHint');
+        if (!name) { hint.textContent = 'เลือกสินค้าก่อน'; return; }
+        const before = roundKg(loadStock().balances[name] || 0);
+        const kgRaw = document.getElementById('stockMoveKg').value;
+        const kg = parseFloat(kgRaw);
+        let text = `ในระบบมี ${fmtKg(before)} กก.`;
+        if (kgRaw !== '' && !isNaN(kg)) {
+            if (type === 'sell') {
+                text += ` → เหลือ ${fmtKg(roundKg(before - kg))} กก.`;
+                const price = parseFloat(document.getElementById('stockMovePrice').value) || 0;
+                if (price > 0) text += ` · ได้เงิน ${fmtMoney(roundMoney(kg * price))} บาท`;
+            } else {
+                const diff = roundKg(kg - before);
+                text += diff === 0 ? ' · ตรงกับที่ชั่งได้' : ` · ${diff > 0 ? 'เกิน' : 'ขาด'} ${fmtKg(Math.abs(diff))} กก.`;
+            }
+        }
+        hint.textContent = text;
+    }
+    function saveStockMove() {
+        const type = document.getElementById('stockMoveType').value;
+        const name = document.getElementById('stockMoveProduct').value;
+        const kgRaw = document.getElementById('stockMoveKg').value;
+        const kg = roundKg(kgRaw);
+        if (!name) return alert('กรุณาเลือกสินค้า');
+        if (kgRaw === '' || isNaN(parseFloat(kgRaw)) || kg < 0 || (type === 'sell' && kg <= 0)) return alert('กรุณาใส่น้ำหนักให้ถูกต้อง');
+
+        const st = loadStock();
+        const before = roundKg(st.balances[name] || 0);
+        const change = type === 'sell' ? -kg : roundKg(kg - before);
+        if (type === 'adjust' && change === 0) { alert('ยอดในระบบตรงกับที่ชั่งได้อยู่แล้ว ไม่ต้องปรับ'); return; }
+        if (type === 'sell' && kg > before && !confirm(`ขายออก ${fmtKg(kg)} กก. มากกว่าที่ระบบมี (${fmtKg(before)} กก.)\nยอดจะติดลบ — บันทึกต่อหรือไม่?`)) return;
+
+        const price = type === 'sell' ? (parseFloat(document.getElementById('stockMovePrice').value) || 0) : 0;
+        const now = new Date();
+        const move = {
+            id: 'M' + now.getTime(), ts: now.getTime(), date: getLocalDateString(now), type, name,
+            kg: change, before, after: roundKg(before + change),
+            price, amount: price > 0 ? roundMoney(kg * price) : 0,
+            party: type === 'sell' ? (document.getElementById('stockMoveParty').value || '').trim() : '',
+            note: (document.getElementById('stockMoveNote').value || '').trim(),
+            by: getStaffName() || ''
+        };
+        st.balances[name] = move.after;
+        st.moves.push(move);
+        if (!saveStock(st)) return;
+
+        closeStockMoveModal();
+        const cfg = window.posConfig || {};
+        const summary = type === 'sell'
+            ? `📤 ขายออก ${name} ${fmtKg(kg)} กก.${move.amount ? ` ได้ ${fmtMoney(move.amount)} บาท` : ''}${move.party ? ' ให้ ' + move.party : ''}\nคงเหลือ ${fmtKg(move.after)} กก.`
+            : `⚖️ ปรับยอดคลัง ${name}\nระบบ ${fmtKg(before)} → ชั่งจริง ${fmtKg(move.after)} กก. (${change > 0 ? '+' : ''}${fmtKg(change)})`;
+        if (cfg.webhookUrl) {
+            sendLineNotification(cfg.webhookUrl, summary + (move.note ? `\nหมายเหตุ: ${move.note}` : '') + (move.by ? `\nโดย: ${move.by}` : '') + `\n⏰ ${now.toLocaleString('th-TH')}`);
+        }
+        alert('✅ บันทึกแล้ว\n' + summary);
+        renderStockPanel();
     }
 </script>
 </body>
