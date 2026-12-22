@@ -665,7 +665,13 @@
     }
 
     function saveSalesHistory(records) {
-        safeSetItem(STORAGE_KEYS.salesHistory, JSON.stringify(records));
+        return safeSetItem(STORAGE_KEYS.salesHistory, JSON.stringify(records));
+    }
+
+    // ปัดเงินเป็นสตางค์ (2 ตำแหน่ง) แบบปัดครึ่งขึ้น
+    // toPrecision(12) ตัดเศษทศนิยมลอยตัวออกก่อน เช่น 1.005*100 = 100.49999999999999 จะกลายเป็น 100.5 แล้วปัดเป็น 101
+    function roundMoney(n) {
+        return Math.round(Number(((parseFloat(n) || 0) * 100).toPrecision(12))) / 100;
     }
 
     // ลบข้อมูลการขายของเดือนที่ผ่านไปแล้วเกิน RETENTION_MONTHS_BACK เดือนทิ้งอัตโนมัติ
@@ -912,7 +918,9 @@
                 }
             }
             var mb = total / 1024 / 1024;
-            if (mb > 3.5) {
+            // เตือนครั้งเดียวต่อการเปิดหน้าเว็บ ไม่ให้เด้งทุกบิล
+            if (mb > 3.5 && !window._storageWarned) {
+                window._storageWarned = true;
                 alert('⚠️ พื้นที่เก็บข้อมูลใกล้เต็มแล้ว (' + mb.toFixed(1) + ' MB จากประมาณ 5 MB)\n\n'
                     + 'แนะนำให้สำรองข้อมูลไว้ และลดจำนวนรูปถ่ายสินค้าลง');
             }
@@ -1229,6 +1237,7 @@
         loadDrawerConfig();
         applyBandMode();
         purgeOldSales();
+        checkStorageUsage(); // เดิมฟังก์ชันนี้ไม่เคยถูกเรียก คำเตือนพื้นที่ใกล้เต็มจึงไม่เคยขึ้น
         checkDailyCashReset();
         setInterval(checkDailyCashReset, 60 * 1000); // เช็คทุก 1 นาที เผื่อแท็บเปิดค้างจนถึง 23:55
         renderProducts();
@@ -1302,7 +1311,7 @@
         const price = parseFloat(document.getElementById('unitPrice').value) || 0;
 
         let net = gross - deduct; if (net < 0) net = 0;
-        const subtotal = net * price;
+        const subtotal = roundMoney(net * price); // ปัดแบบเดียวกับตอนใส่ตะกร้า ให้ตัวเลขบนจอตรงกับในบิล
 
         document.getElementById('netWeight').value = isNaN(net) ? "0.00" : net.toFixed(2);
         document.getElementById('subtotalText').innerText = (isNaN(subtotal) ? "0.00" : subtotal.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2})) + " ฿";
@@ -1314,7 +1323,8 @@
         const price = parseFloat(document.getElementById('unitPrice').value) || 0;
         if (net <= 0) return alert('กรุณาระบุน้ำหนักชั่งให้ถูกต้อง');
 
-        cart.push({ name: currentProduct.name, net, price, subtotal: net * price });
+        // ปัดยอดแต่ละบรรทัดเป็นสตางค์ตั้งแต่ตอนใส่ตะกร้า ให้ยอดรวมเท่ากับผลบวกของบรรทัดที่พิมพ์บนใบเสร็จเสมอ
+        cart.push({ name: currentProduct.name, net, price, subtotal: roundMoney(net * price) });
         renderCart();
 
         document.getElementById('grossWeight').value = "";
@@ -1399,13 +1409,14 @@
     }
 
     async function doProcessPayment() {
-        const total = cart.reduce((s, i) => s + i.subtotal, 0);
+        // ยอดรวม = ผลรวมของยอดแต่ละบรรทัดที่ปัดเป็นสตางค์แล้ว ให้ตรงกับที่พิมพ์บนใบเสร็จทุกบรรทัด
+        const total = roundMoney(cart.reduce((s, i) => s + roundMoney(i.subtotal), 0));
         const config = window.posConfig || {};
         let currentCash = parseFloat(config.currentCash) || 0;
 
         if (confirm(`ยืนยันการจ่ายเงินรับซื้อ เป็นจำนวนเงิน ${total.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2})} บาท?`)) {
             const printItems = [...cart];
-            currentCash -= total;
+            currentCash = roundMoney(currentCash - total);
 
             const now = new Date();
             const today = getLocalDateString(now);
@@ -1414,17 +1425,26 @@
             const sellerName = (document.getElementById('sellerName').value || '').trim();
             const staffName = getStaffName();
 
+            // 🛡️ บันทึกบิลก่อน แล้วค่อยหักเงินในเก๊ะ
+            // ถ้าพื้นที่เก็บข้อมูลเต็มจนบันทึกบิลไม่ได้ ต้องหยุดทั้งหมด: ไม่หักเงิน ไม่พิมพ์ ไม่ล้างตะกร้า
+            // (เดิมหักเงินก่อน ถ้าบันทึกบิลพลาด เงินจะหายจากบัญชีโดยไม่มีบิลรองรับ)
+            const salesRecords = loadSalesHistory();
+            salesRecords.push({
+                ticketNo, timestamp: now.getTime(), date: today, month: month, total, items: printItems,
+                sellerName: sellerName, staffName: staffName, voided: false
+            });
+            if (!saveSalesHistory(salesRecords)) {
+                alert('🚨 บิลนี้ยังไม่ถูกบันทึก และยังไม่ได้หักเงินในเก๊ะ\n\n'
+                    + 'ห้ามจ่ายเงินลูกค้าจนกว่าจะแก้ปัญหาพื้นที่เก็บข้อมูลได้\n'
+                    + 'รายการในตะกร้ายังอยู่ครบ กดจ่ายเงินใหม่ได้หลังแก้ไขแล้ว');
+                return;
+            }
+
             window.posConfig.currentCash = currentCash;
             safeSetItem(STORAGE_KEYS.drawerConfig, JSON.stringify(window.posConfig));
             document.getElementById('cashInDrawer').innerText = currentCash.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-
-            const salesRecords = loadSalesHistory();
-            salesRecords.push({
-                ticketNo, timestamp: Date.now(), date: today, month: month, total, items: printItems,
-                sellerName: sellerName, staffName: staffName, voided: false
-            });
-            saveSalesHistory(salesRecords);
             purgeOldSales();
+            checkStorageUsage();
 
             // สรุปรายการสินค้าในบิล ใช้ประกอบข้อความแจ้งเตือนไลน์
             const itemSummary = printItems.map(i =>
@@ -1456,12 +1476,13 @@
             // ถ้าการพิมพ์ล้มเหลว ต้อง "ล้างตะกร้าอยู่ดี" ไม่งั้นพนักงานอาจกดจ่ายซ้ำ
             // แล้วเงินถูกหักสองรอบ / เกิดบิลซ้ำในระบบ
             try {
-                await printReceipt(printItems, total, ticketNo, { sellerName, staffName });
+                await printReceipt(printItems, total, ticketNo, { sellerName, staffName, timestamp: now.getTime() });
             } catch (printErr) {
                 console.error('พิมพ์ใบเสร็จไม่สำเร็จ:', printErr);
+                const cancelled = printErr && printErr.name === 'NotFoundError';
                 alert('⚠️ บันทึกการขายเรียบร้อยแล้ว (เลขที่ ' + ticketNo + ')\n'
-                    + 'แต่พิมพ์ใบเสร็จไม่สำเร็จ\n\n'
-                    + 'ไม่ต้องกดจ่ายเงินซ้ำ — ให้ไปที่หลังบ้าน → ค้นหาเลขที่ ' + ticketNo + ' แล้วกดพิมพ์ซ้ำ');
+                    + (cancelled ? 'แต่ยังไม่ได้พิมพ์ใบเสร็จ (ยกเลิกการเลือกเครื่องพิมพ์)' : 'แต่พิมพ์ใบเสร็จไม่สำเร็จ: ' + describeError(printErr)) + '\n\n'
+                    + 'ห้ามกดจ่ายเงินซ้ำ — ให้ไปที่หลังบ้าน → ค้นหาเลขที่ ' + ticketNo + ' แล้วกดพิมพ์ซ้ำ');
             }
 
             cart = [];
@@ -1524,7 +1545,8 @@
 
         // เลขที่ตั๋วกับวันที่รวมบรรทัดเดียวกัน ประหยัดอีก 1 บรรทัด
         t += "เลขที่: " + ticketNo + "\n";
-        t += "วันที่: " + new Date().toLocaleString('th-TH') + "\n";
+        // ใช้เวลาที่ขายจริงจากบิล (ตอนพิมพ์ซ้ำจะได้วันที่ตรงกับบิลเดิม ไม่ใช่เวลาที่กดพิมพ์ซ้ำ)
+        t += "วันที่: " + receiptDateText(extra) + "\n";
         if (extra && extra.sellerName) t += "ผู้ขาย: " + extra.sellerName + "\n";
         if (extra && extra.staffName) t += "พนักงาน: " + extra.staffName + "\n";
         t += "-".repeat(LINE_WIDTH) + "\n";
@@ -1557,6 +1579,22 @@
         t += "\n\n"; // เว้นบรรทัดท้ายให้ฉีกกระดาษได้พอดี
 
         return t;
+    }
+
+    function receiptDateText(extra) {
+        const ts = extra && extra.timestamp;
+        return (ts ? new Date(ts) : new Date()).toLocaleString('th-TH');
+    }
+
+    // พิมพ์ซ้ำจากหลังบ้าน: ใช้วันเวลาเดิมของบิล และแจ้งเมื่อพิมพ์ไม่สำเร็จ
+    async function reprintRecord(r) {
+        try {
+            await printReceipt(r.items || [], r.total || 0, r.ticketNo || '-',
+                { sellerName: r.sellerName, staffName: r.staffName, timestamp: r.timestamp });
+        } catch (err) {
+            if (err && err.name === 'NotFoundError') return; // ผู้ใช้กดยกเลิกการเลือกเครื่องพิมพ์เอง
+            alert('❌ พิมพ์ซ้ำไม่สำเร็จ: ' + describeError(err) + '\n\nถ้าเกิดซ้ำบ่อย ลองปิด-เปิดเครื่องพิมพ์ 1 ครั้ง แล้วลองใหม่');
+        }
     }
 
     // จัดคอลัมน์ข้อความให้ชิดซ้าย/กลาง/ขวา ภายในความกว้างที่กำหนด (ตัดถ้ายาวเกิน)
@@ -1661,8 +1699,7 @@
 
                 const targetCharacteristic = await findPrinterCharacteristic(server);
                 if (!targetCharacteristic) {
-                    alert("⚠️ เชื่อมต่อได้ แต่หาช่องสั่งพิมพ์ไม่พบ ให้ลองสั่งใหม่อีกครั้งครับ");
-                    return;
+                    throw new Error('เชื่อมต่อได้ แต่หาช่องสั่งพิมพ์ไม่พบ ให้ลองสั่งใหม่อีกครั้ง');
                 }
 
                 window.btLastCharacteristic = targetCharacteristic;
@@ -1689,9 +1726,9 @@
                         }
                     } catch (resetErr) { /* เครื่องอาจหลุดการเชื่อมต่อไปแล้ว */ }
                 }
-                if (!err || err.name !== 'NotFoundError') {
-                    alert("❌ พิมพ์ผ่าน Bluetooth ไม่สำเร็จ:\n" + describeError(err) + "\n\nถ้าเกิดซ้ำบ่อย ลองปิด-เปิดเครื่องพิมพ์ 1 ครั้ง แล้วลองใหม่");
-                }
+                // ส่งต่อ error ให้ผู้เรียกแจ้งเตือนเอง (ตอนจ่ายเงินต้องบอกว่า "บันทึกแล้ว ห้ามจ่ายซ้ำ")
+                // รวมกรณีกดยกเลิกการเลือกเครื่องพิมพ์ (NotFoundError) ด้วย ไม่ให้เงียบหายไปเฉยๆ
+                throw (err || new Error('พิมพ์ผ่าน Bluetooth ไม่สำเร็จ'));
             } finally {
                 if (device && device.gatt && device.gatt.connected) {
                     try { device.gatt.disconnect(); } catch(e) {}
@@ -1700,7 +1737,7 @@
         } else {
             // ระบบพิมพ์สำรองกรณีเบราว์เซอร์ไม่รองรับ Web Bluetooth (เช่น Safari/iOS)
             document.getElementById('receiptTicketNo').innerText = "เลขที่: " + ticketNo;
-            let dateLine = "วันที่: " + new Date().toLocaleString('th-TH');
+            let dateLine = "วันที่: " + receiptDateText(extra);
             if (extra && extra.staffName) dateLine += " | พนักงาน: " + extra.staffName;
             if (extra && extra.sellerName) dateLine += " | ผู้ขาย: " + extra.sellerName;
             document.getElementById('receiptDate').innerText = dateLine;
@@ -2027,7 +2064,7 @@
                     reprintBtn.style.cssText = 'background:none;border:none;cursor:pointer;font-size:15px;';
                     reprintBtn.addEventListener('click', () => {
                         if (confirm('พิมพ์ใบรับสินค้าซ้ำ เลขที่ ' + (r.ticketNo || '-') + ' ?')) {
-                            printReceipt(r.items || [], r.total || 0, r.ticketNo || '-', { sellerName: r.sellerName, staffName: r.staffName });
+                            reprintRecord(r);
                         }
                     });
                     tdAction.appendChild(reprintBtn);
@@ -2258,7 +2295,7 @@
 
         // คืนเงินกลับเข้าเก๊ะ
         const cfg = window.posConfig || {};
-        cfg.currentCash = (parseFloat(cfg.currentCash) || 0) + (rec.total || 0);
+        cfg.currentCash = roundMoney((parseFloat(cfg.currentCash) || 0) + (rec.total || 0));
         window.posConfig = cfg;
         safeSetItem(STORAGE_KEYS.drawerConfig, JSON.stringify(cfg));
         document.getElementById('cashInDrawer').innerText = cfg.currentCash.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -2337,9 +2374,7 @@
             reprintBtn.className = 'btn-tab';
             reprintBtn.style.flex = '1';
             reprintBtn.textContent = '🖨️ พิมพ์ซ้ำ';
-            reprintBtn.addEventListener('click', () => {
-                printReceipt(r.items || [], r.total || 0, r.ticketNo || '-', { sellerName: r.sellerName, staffName: r.staffName });
-            });
+            reprintBtn.addEventListener('click', () => reprintRecord(r));
             btnRow.appendChild(reprintBtn);
 
             if (!r.voided) {
