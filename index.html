@@ -10,7 +10,7 @@
     <!-- jsPDF โหลดแบบ on-demand ตอนกดปุ่ม PDF เท่านั้น (ไม่ถ่วงเวลาเปิดหน้าแรก) -->
 
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&family=Mali:wght@600&display=swap');
 
         :root {
             --apple-blue: #007aff;
@@ -273,6 +273,115 @@
         .ic.spin { animation: icspin 0.9s linear infinite; }
         @keyframes icspin { to { transform: rotate(360deg); } }
         .brand .ic { color: var(--apple-green); width: 1.3em; height: 1.3em; }
+
+        /* ============================================================
+           หน้าตาใหม่ แบบ A (สะอาด สว่าง สีเขียวรีไซเคิล) — ธ.ค. 2569
+           ============================================================ */
+        :root { --apple-blue: #16a34a; --apple-green: #16a34a; --apple-bg: #f4f6f5; --ink: #111; --line: #e6e8e6; --mint: #effaf3; }
+        body { background: var(--apple-bg); }
+        .top-bar { background: #fff; border: 1px solid var(--line); box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+        .cash-badge { background: var(--mint); color: #15803d; }
+        .btn-tab { background: #eef0ef; color: #3a3a3c; }
+        .btn-tab.active { background: #16a34a; color: #fff; }
+        .panel { border: 1px solid #eceeed; box-shadow: none; }
+        .panel-title { color: #5b615d; }
+        .prod-card { border-color: #eceeed; }
+        .prod-card.selected { border-color: #16a34a; background: var(--mint); box-shadow: 0 4px 12px rgba(22,163,74,0.15); }
+        .prod-price { color: #16a34a; }
+        .field input:focus { border-color: #16a34a; }
+        .btn-add { background: var(--ink); color: #fff; }
+        .btn-scan { background: var(--mint); color: #15803d; border: 1px solid #c9ecd6; }
+        .btn-pay { background: #16a34a; box-shadow: 0 4px 14px rgba(22,163,74,0.3); }
+        .subtotal-box { background: var(--mint); border-color: #c9ecd6; }
+        .numpad-quick button { background: var(--mint); color: #15803d; }
+        .numpad-open-btn { background: var(--mint); }
+        .numpad-open-btn:active { background: #d6f2e0; }
+        .grand-box { background: var(--mint) !important; border-color: #c9ecd6 !important; }
+        #mobilePayBar { display: none; }
+
+        /* ป้ายสถานะซิงค์ */
+        #syncBadge { cursor: pointer; }
+        #syncBadge.s-off { background: #f0f0f5; color: #8e8e93; }
+        #syncBadge.s-ok { background: var(--mint); color: #15803d; }
+        #syncBadge.s-wait { background: #fff4e5; color: #b25000; }
+        #syncBadge.s-err { background: #ffe5e2; color: var(--apple-red); }
+        .sync-info { background: #f4f6f5; border-radius: 14px; padding: 12px 14px; font-size: 14px; margin-bottom: 12px; }
+        .sync-info div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
+        .sync-info span { color: var(--apple-subtext); }
+        .sync-msg { font-size: 13px; border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; display: none; }
+        .sync-msg.err { display: block; background: #ffe5e2; color: var(--apple-red); }
+        .sync-msg.info { display: block; background: var(--mint); color: #15803d; }
+
+        /* ---------- ป๊อปอัพใบรับ (ใบรับเลื่อนออกจากเครื่องพิมพ์) ---------- */
+        #receiptPopup { z-index: 1500; }
+        .rp-card {
+            position: relative; width: 92%; max-width: 360px; max-height: 88vh; display: flex; flex-direction: column; align-items: center;
+            border-radius: 24px; padding: 16px 16px 14px; color: #14532d; box-shadow: 0 18px 40px rgba(0,0,0,0.25);
+            background-color: #dff3e6;
+            background-image: linear-gradient(rgba(255,255,255,0.45) 50%, transparent 50%), linear-gradient(90deg, rgba(255,255,255,0.45) 50%, transparent 50%);
+            background-size: 24px 24px;
+        }
+        .rp-title { font-family: 'Mali', 'Prompt', cursive; font-size: 24px; font-weight: 600; line-height: 1.2; text-align: center; }
+        .rp-star { position: absolute; color: #16a34a; font-size: 16px; pointer-events: none; }
+        .rp-slot { width: 92%; height: 18px; border-radius: 10px; margin-top: 10px; position: relative; z-index: 2; flex: none;
+            background: linear-gradient(#bfe8cd, #3f9b61); box-shadow: inset 0 -3px 0 #2e7d4f, 0 2px 4px rgba(0,0,0,0.2); }
+        .rp-feed { width: 84%; flex: 1 1 auto; min-height: 120px; overflow: hidden; margin-top: -9px; position: relative; z-index: 1; }
+        .rp-feed.done { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+        .rp-paper { background: #fff; color: #111; padding: 18px 8px 22px; font: 13px/1.45 'Prompt', sans-serif;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+            -webkit-mask: linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/12px 8px repeat-x;
+            mask: linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/12px 8px repeat-x; }
+        .rp-paper.rp-anim { animation: rpFeed 1.8s cubic-bezier(.3,.1,.3,1) both; }
+        @keyframes rpFeed { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+        @media (prefers-reduced-motion: reduce) { .rp-paper.rp-anim { animation: none; } }
+        .rp-line { white-space: nowrap; min-height: 1.45em; }
+        .rp-line.c { text-align: center; }
+        .rp-cell { display: inline-block; width: 0.6em; text-align: center; overflow: visible; }
+        .rp-note { font-size: 13px; font-weight: 600; text-align: center; margin-top: 10px; min-height: 1em; }
+        .rp-btns { display: flex; gap: 8px; margin-top: 10px; width: 100%; justify-content: center; }
+        .rp-btns button { border: none; border-radius: 99px; padding: 13px 22px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .rp-btns .rp-ok { background: #16a34a; color: #fff; flex: 1.4; }
+        .rp-btns .rp-cancel { background: rgba(22,163,74,0.14); color: #14532d; flex: 1; }
+        .rp-btns button:active { transform: scale(0.97); }
+
+        /* ---------- มือถือแนวตั้ง (ไม่ใช้กับโหมดหลบแถบจอเสียบน iPad) ---------- */
+        @media (max-width: 760px) {
+            body:not(.avoid-band) { padding: calc(var(--sat) + 8px) 10px calc(80px + var(--sab)) 10px; }
+            body.tab-pos:not(.avoid-band) { padding-bottom: calc(150px + var(--sab)); }
+            body:not(.avoid-band) .top-bar { padding: 8px 10px; gap: 6px; border-radius: 16px; }
+            body:not(.avoid-band) .brand { font-size: 15px; width: 100%; }
+            body:not(.avoid-band) .cash-badge { padding: 5px 10px; font-size: 12px; }
+            body:not(.avoid-band) .nav-actions {
+                position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+                background: #fff; border-top: 1px solid var(--line); padding: 6px 6px calc(6px + var(--sab));
+            }
+            body:not(.avoid-band) .nav-actions .btn-tab {
+                background: none; color: #8a908c; display: flex; flex-direction: column; align-items: center; gap: 2px;
+                padding: 6px 0; font-size: 11px; border-radius: 12px; margin: 0;
+            }
+            body:not(.avoid-band) .nav-actions .btn-tab .ic { width: 22px; height: 22px; margin: 0; }
+            body:not(.avoid-band) .nav-actions .btn-tab.active { color: #16a34a; background: var(--mint); }
+            body.tab-pos:not(.avoid-band) #mobilePayBar {
+                display: flex; position: fixed; left: 0; right: 0; bottom: calc(60px + var(--sab)); z-index: 890; align-items: center; gap: 10px;
+                background: #fff; border-top: 1px solid var(--line); padding: 10px 12px; box-shadow: 0 -6px 18px rgba(0,0,0,0.05);
+            }
+            #mobilePayBar .mp-tot { flex: 1; line-height: 1.15; }
+            #mobilePayBar small { display: block; font-size: 12px; color: #6b716d; }
+            #mobilePayBar b { font-size: 22px; }
+            #mobilePayBar .mp-go { border: none; background: #16a34a; color: #fff; border-radius: 14px; padding: 13px 18px; font-size: 15px; font-weight: 700; font-family: inherit; }
+            #mobilePayBar .mp-go:active { opacity: 0.75; }
+            body:not(.avoid-band) .pay-in-panel, body:not(.avoid-band) .grand-box { display: none !important; }
+            body:not(.avoid-band) .panel { padding: 12px; border-radius: 18px; }
+            body:not(.avoid-band) .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-height: 46vh; }
+            body:not(.avoid-band) .prod-card { padding: 8px 6px; border-radius: 14px; }
+            body:not(.avoid-band) .prod-img { height: 54px; }
+            body:not(.avoid-band) .prod-name { font-size: 12px; }
+            body:not(.avoid-band) .prod-price { font-size: 13px; }
+            body:not(.avoid-band) .modal { align-items: flex-end; }
+            body:not(.avoid-band) .modal-box { width: 100%; max-width: none !important; border-radius: 24px 24px 0 0; max-height: 92vh; overflow-y: auto; padding: 20px 16px calc(20px + var(--sab)); }
+            body:not(.avoid-band) #receiptPopup { align-items: center; }
+            body:not(.avoid-band) .rp-card { max-height: 84vh; }
+        }
     </style>
 </head>
 <body>
@@ -337,6 +446,7 @@
         <div class="cash-badge" id="drawerBadge"><svg class="ic" aria-hidden="true"><use href="#i-banknote"/></svg>เก๊ะ: <span id="drawerOnText"><span id="cashInDrawer">0.00</span> ฿</span><span id="drawerOffText" style="display:none;">ปิด</span></div>
         <div class="cash-badge" id="staffBadge" style="background:#f0f0f5; color:#3a3a3c; cursor:pointer;" onclick="promptStaffName()"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span id="staffNameText">ยังไม่ระบุ</span></div>
         <div class="cash-badge" id="printerBadge" style="background:#f0f0f5; color:#8e8e93; cursor:pointer;" onclick="connectPrinterPersistent()"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg><span id="printerStatusText">ยังไม่เชื่อม</span></div>
+        <div class="cash-badge s-off" id="syncBadge" onclick="openSyncModal()"><svg class="ic" aria-hidden="true"><use href="#i-restore"/></svg><span id="syncStatusText">ซิงค์: ปิด</span></div>
         <div class="nav-actions">
             <button class="btn-tab active" id="btnTabPos" onclick="switchTab('pos')"><svg class="ic" aria-hidden="true"><use href="#i-cart"/></svg>หน้าขาย</button>
             <button class="btn-tab" id="btnTabProducts" onclick="switchTab('products')"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg>จัดการสินค้า</button>
@@ -407,12 +517,12 @@
                 <input type="text" id="sellerName" placeholder="ชื่อ / เบอร์โทร (เว้นว่างได้)" style="font-weight:500;">
             </div>
 
-            <div style="display:flex; justify-content:space-between; margin-top:14px; padding:12px; background:#f2f8ff; border-radius:14px; border:1px solid #cce5ff;">
+            <div class="grand-box" style="display:flex; justify-content:space-between; margin-top:14px; padding:12px; background:#effaf3; border-radius:14px; border:1px solid #c9ecd6;">
                 <span style="font-weight:700; font-size:16px;">ยอดรวมทั้งสิ้น:</span>
                 <span id="grandTotal" style="color:var(--apple-blue); font-weight:800; font-size:20px;">0.00 ฿</span>
             </div>
 
-            <button class="btn btn-pay" type="button" onclick="triggerHaptic(); processPayment();"><svg class="ic" aria-hidden="true"><use href="#i-banknote"/></svg>จ่ายเงิน & พิมพ์ใบเสร็จ</button>
+            <button class="btn btn-pay pay-in-panel" type="button" onclick="triggerHaptic(); processPayment();"><svg class="ic" aria-hidden="true"><use href="#i-banknote"/></svg>จ่ายเงิน & พิมพ์ใบเสร็จ</button>
         </div>
     </div>
 
@@ -503,6 +613,50 @@
     </div>
     <div style="border-top: 1px dashed #000; margin: 6px 0;"></div>
     <p style="text-align: center; font-size: 10px; margin-top: 10px; margin-bottom: 0;">ขอบคุณที่ใช้บริการ</p>
+</div>
+
+<!-- แถบยอดรวม + ปุ่มจ่ายเงิน ติดล่างจอ (มือถือแนวตั้ง) -->
+<div id="mobilePayBar">
+    <div class="mp-tot"><small id="mobileCount">ยังไม่มีรายการ</small><b id="mobileTotal">0.00 ฿</b></div>
+    <button class="mp-go" type="button" onclick="triggerHaptic(); processPayment();">จ่ายเงิน & พิมพ์</button>
+</div>
+
+<!-- ป๊อปอัพใบรับ: ใบรับเลื่อนออกจากเครื่องพิมพ์ ให้ตรวจก่อนจ่าย/พิมพ์ -->
+<div class="modal" id="receiptPopup">
+    <div class="rp-card">
+        <span class="rp-star" style="left:14px; top:72px;">❀</span>
+        <span class="rp-star" style="right:18px; top:30px;">✿</span>
+        <span class="rp-star" style="right:12px; bottom:96px;">❀</span>
+        <span class="rp-star" style="left:10px; bottom:160px;">✿</span>
+        <div class="rp-title">หจก.รุ่งนภา รีไซเคิล</div>
+        <div class="rp-slot"></div>
+        <div class="rp-feed" id="rpFeed"><div class="rp-paper" id="rpPaper"></div></div>
+        <div class="rp-note" id="rpNote"></div>
+        <div class="rp-btns">
+            <button type="button" class="rp-cancel" id="rpCancel">แก้ไขบิล</button>
+            <button type="button" class="rp-ok" id="rpOk">พิมพ์</button>
+        </div>
+    </div>
+</div>
+
+<!-- ซิงค์ข้อมูลหลายเครื่อง -->
+<div class="modal" id="syncModal">
+    <div class="modal-box">
+        <h3 style="margin-top:0;"><svg class="ic" aria-hidden="true"><use href="#i-restore"/></svg>ซิงค์ข้อมูลหลายเครื่อง</h3>
+        <div id="syncMsg" class="sync-msg"></div>
+        <div id="syncLoggedOut">
+            <p style="font-size:13px; color:var(--apple-subtext); margin-top:-6px;">ล็อกอินด้วยบัญชีร้านบัญชีเดียวกันทุกเครื่อง แล้วบิล สินค้า คลัง และเงินในเก๊ะจะตรงกันทุกเครื่อง เครื่องที่ล็อกอินเป็นเครื่องแรกจะใช้ข้อมูลของเครื่องนั้นเป็นข้อมูลตั้งต้นของร้าน</p>
+            <div class="field" style="margin-bottom:8px;"><label>อีเมลบัญชีร้าน</label><input type="email" id="syncEmail" autocomplete="username" style="font-weight:500;"></div>
+            <div class="field" style="margin-bottom:12px;"><label>รหัสผ่าน</label><input type="password" id="syncPass" autocomplete="current-password" style="font-weight:500;"></div>
+            <button class="btn btn-add" id="syncLoginBtn" type="button" onclick="doSyncLogin()">ล็อกอินและเริ่มซิงค์</button>
+        </div>
+        <div id="syncLoggedIn" style="display:none;">
+            <div class="sync-info" id="syncInfo"></div>
+            <button class="btn btn-add" type="button" onclick="PosSync.syncNow(); renderSyncModal();">ซิงค์ตอนนี้</button>
+            <button class="btn" type="button" style="background:#ffe5e2; color:var(--apple-red); margin-top:6px;" onclick="doSyncLogout()">ออกจากระบบซิงค์ (เครื่องนี้)</button>
+        </div>
+        <button class="btn" type="button" style="background:#e5e5ea; color:#3a3a3c; margin-top:6px;" onclick="closeSyncModal()">ปิด</button>
+    </div>
 </div>
 
 <!-- Modal ปิดยอดประจำวัน — เทียบเงินที่ระบบคำนวณกับเงินที่นับได้จริง -->
@@ -1114,6 +1268,8 @@
     function safeSetItem(key, value) {
         try {
             localStorage.setItem(key, value);
+            // ส่งส่วนที่เปลี่ยนขึ้นข้อมูลกลาง (ถ้าเปิดซิงค์ไว้) — ห้ามให้การซิงค์ทำให้การบันทึกในเครื่องล้ม
+            try { if (window.PosSync) window.PosSync.onLocalWrite(key, value); } catch (syncErr) { console.error('sync hook', syncErr); }
             return true;
         } catch (e) {
             console.error('บันทึกข้อมูลไม่สำเร็จ:', key, e);
@@ -1429,6 +1585,7 @@
             localStorage.setItem(logKey, JSON.stringify(log));
         } catch(e) {}
 
+        PosSync.markCashSet();
         cfg.currentCash = opening;
         cfg.lastResetDate = todayStr;
         window.posConfig = cfg;
@@ -1452,6 +1609,8 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+        // เริ่มระบบซิงค์ก่อน เพื่อให้การรีเซ็ตเงินตั้งแก๊ะอัตโนมัติตอนเปิดแอปถูกส่งขึ้นข้อมูลกลางด้วย
+        try { PosSync.onChange(renderSyncBadge); PosSync.init(); } catch (e) { console.error('sync init', e); }
         applyCompatibilityMode(); // ต้องเรียกก่อนอย่างอื่น เพื่อจัด layout ให้ถูกต้องตั้งแต่แรก
         loadDrawerConfig();
         applyBandMode();
@@ -1471,6 +1630,8 @@
     }
 
     function switchTab(tab) {
+        document.body.classList.remove('tab-pos', 'tab-products', 'tab-manager');
+        document.body.classList.add(tab === 'products' ? 'tab-products' : (tab === 'manager' ? 'tab-manager' : 'tab-pos'));
         // ปิดทุกแท็บก่อน แล้วค่อยเปิดเฉพาะแท็บที่เลือก
         ['btnTabPos', 'btnTabProducts', 'btnTabManager'].forEach(id => {
             const el = document.getElementById(id);
@@ -1560,6 +1721,7 @@
         if (cart.length === 0) {
             tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#8e8e93;">ยังไม่มีรายการ</td></tr>';
             document.getElementById('grandTotal').innerText = "0.00 ฿";
+            renderMobilePayBar(0, 0);
             return;
         }
         cart.forEach((item, idx) => {
@@ -1580,6 +1742,7 @@
             tbody.appendChild(tr);
         });
         document.getElementById('grandTotal').innerText = total.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " ฿";
+        renderMobilePayBar(cart.length, total);
     }
 
 
@@ -1857,17 +2020,23 @@
         let currentCash = parseFloat(config.currentCash) || 0;
         const useDrawer = isDrawerMode(); // อ่านค่าครั้งเดียว ให้ทั้งบิลใช้ค่าเดียวกัน
 
-        const confirmMsg = useDrawer
-            ? `ยืนยันการจ่ายเงินรับซื้อ เป็นจำนวนเงิน ${total.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2})} บาท?`
-            : `ยืนยันบันทึกการรับซื้อ เป็นจำนวนเงิน ${total.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2})} บาท?\n\n(โหมดเก๊ะปิด: บันทึกอย่างเดียว ไม่หักเงินในเก๊ะ)`;
-        if (confirm(confirmMsg)) {
+        // ขอเลขบิลล่วงหน้าระหว่างที่ป๊อปอัพเปิด (กดพิมพ์แล้วจะได้ไม่ต้องรอเน็ต) ถ้ากดแก้ไขบิล เลขนี้เก็บไว้ใช้บิลถัดไป
+        if (!window._reservedTicket) window._reservedTicket = PosSync.nextTicket();
+        const okToPay = await showReceiptPopup({
+            mode: useDrawer ? 'pay' : 'record', items: [...cart], total,
+            extra: { sellerName: (document.getElementById('sellerName').value || '').trim(), staffName: getStaffName(), timestamp: Date.now() }
+        });
+        if (okToPay) {
             const printItems = [...cart];
+            // อ่านยอดเงินในเก๊ะใหม่หลังปิดป๊อปอัพ เผื่อเครื่องอื่นเพิ่งจ่ายเงินไประหว่างนั้น
+            currentCash = parseFloat((window.posConfig || {}).currentCash) || 0;
             if (useDrawer) currentCash = roundMoney(currentCash - total);
 
             const now = new Date();
             const today = getLocalDateString(now);
             const month = getLocalMonthString(now);
-            const ticketNo = getNextTicketNumber(); // เลขที่ตั๋ว ตรงกันทั้งบนกระดาษและในระบบ ใช้ตรวจสอบย้อนหลังได้
+            const ticketNo = await window._reservedTicket; // เลขที่ตั๋ว ตรงกันทั้งบนกระดาษและในระบบ (ออกจากข้อมูลกลาง ไม่ซ้ำทุกเครื่อง)
+            window._reservedTicket = null;
             const sellerName = (document.getElementById('sellerName').value || '').trim();
             const staffName = getStaffName();
 
@@ -2040,6 +2209,11 @@
 
     // พิมพ์ซ้ำจากหลังบ้าน: ใช้วันเวลาเดิมของบิล และแจ้งเมื่อพิมพ์ไม่สำเร็จ
     async function reprintRecord(r) {
+        const ok = await showReceiptPopup({
+            mode: 'reprint', items: r.items || [], total: r.total || 0, ticketNo: r.ticketNo || '-',
+            extra: { sellerName: r.sellerName, staffName: r.staffName, timestamp: r.timestamp }
+        });
+        if (!ok) return;
         try {
             await printReceipt(r.items || [], r.total || 0, r.ticketNo || '-',
                 { sellerName: r.sellerName, staffName: r.staffName, timestamp: r.timestamp });
@@ -2486,6 +2660,7 @@
         window.lastReportData = null; // เคลียร์ก่อนทุกครั้ง กันส่งรายงานเก่าซ้ำ
         lineBox.style.display = 'none';
 
+        window._currentReport = type;
         if (type === 'stock') { renderStockPanel(); return; }
 
         if (records.length === 0) {
@@ -3022,6 +3197,7 @@
         safeSetItem(STORAGE_KEYS.closeouts, JSON.stringify(closeouts));
 
         // ปรับยอดเงินในระบบให้ตรงกับที่นับได้จริง (ยึดเงินจริงเป็นหลัก)
+        PosSync.markCashSet();
         cfg.currentCash = counted;
         window.posConfig = cfg;
         safeSetItem(STORAGE_KEYS.drawerConfig, JSON.stringify(cfg));
@@ -3113,6 +3289,7 @@
                 if (backup.drawerLog) localStorage.setItem('rungnapa_drawer_log', backup.drawerLog);
                 if (backup.stock) localStorage.setItem(STORAGE_KEYS.stock, backup.stock);
 
+                if (window.PosSync) window.PosSync.resetMerge(); // เครื่องที่เปิดซิงค์อยู่ จะรวมข้อมูลที่กู้คืนเข้ากับข้อมูลกลางอีกรอบ
                 alert('กู้คืนข้อมูลเรียบร้อยแล้ว ระบบจะโหลดหน้าใหม่');
                 location.reload();
             } catch (err) {
@@ -3381,6 +3558,7 @@
         });
 
         const cfg = window.posConfig || {};
+        PosSync.markCashSet();
         cfg.currentCash = total;   // ปรับยอดเงินสดปัจจุบันทันที
         cfg.openingFloat = total;  // ใช้เป็นยอดเริ่มต้นสำหรับรีเซ็ตประจำวันถัดไปด้วย
         cfg.denomCounts = counts;
@@ -3425,6 +3603,7 @@
             bandStartCm: parseFloat(document.getElementById('cfgBandA').value) || 14,
             bandEndCm: parseFloat(document.getElementById('cfgBandB').value) || 17
         });
+        if (roundMoney(cfg.currentCash) !== roundMoney(parseFloat((window.posConfig || {}).currentCash) || 0)) PosSync.markCashSet();
         window.posConfig = cfg;
         safeSetItem(STORAGE_KEYS.drawerConfig, JSON.stringify(cfg));
         document.getElementById('cashInDrawer').innerText = cfg.currentCash.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -3710,6 +3889,774 @@
         alert('บันทึกแล้ว\n' + summary);
         renderStockPanel();
     }
+    // ==========================================================================
+    // ซิงค์ข้อมูลหลายเครื่อง ผ่าน Supabase (โปรเจกต์ rungnapa-pos)
+    // ==========================================================================
+    // หลักการ: แต่ละเครื่องยังเก็บข้อมูลใน localStorage เหมือนเดิม (ใช้ได้แม้เน็ตหลุด)
+    // ทุกครั้งที่บันทึก ระบบเทียบกับค่าเดิม แล้วส่ง "เฉพาะส่วนที่เปลี่ยน" ขึ้นข้อมูลกลาง (ต่อคิวไว้ถ้าออฟไลน์)
+    // และดึงของเครื่องอื่นลงมาทุก ~6 วินาที
+    // • เงินในเก๊ะ: ส่งเป็น "บวก/ลบ" เพื่อไม่ให้สองเครื่องเขียนทับกัน ยกเว้นตอนนับเงิน/ปิดยอด/ตั้งยอดเอง (ตั้งค่าใหม่ทั้งยอด)
+    // • เลขบิล: ขอจากข้อมูลกลาง ไม่ซ้ำกันทุกเครื่อง (ถ้าออฟไลน์ใช้เลขในเครื่อง + รหัสเครื่องต่อท้าย)
+    // • ค่าที่เป็นของเครื่องนั้นเท่านั้น (ชื่อพนักงาน เครื่องพิมพ์ แถบจอเสีย ฯลฯ) ไม่ซิงค์
+    // คีย์ด้านล่างเป็น publishable key ออกแบบให้อยู่ในหน้าเว็บได้ ข้อมูลเปิดได้เฉพาะบัญชีร้านที่ล็อกอิน
+    const SB_URL = 'https://gkwxgwkjwjuicovrptsg.supabase.co';
+    const SB_KEY = 'sb_publishable__t5bSQyLZUN5yeRWhv5W8A_QuNHmHvD';
+    const SHARED_CFG_KEYS = ['drawerMode', 'lowCashThreshold', 'largeBillThreshold', 'webhookUrl',
+        'notifyEverySale', 'openingFloat', 'lastResetDate', 'denomCounts'];
+    const SYNC_LS = {
+        session: 'rungnapa_sync_session',
+        queue: 'rungnapa_sync_queue',
+        meta: 'rungnapa_sync_meta',
+        device: 'rungnapa_device_tag'
+    };
+    const SYNC_POLL_MS = 6000;
+    const SALE_RETENTION_MONTHS = 2; // ตรงกับ purgeOldSales (เดือนนี้ + เดือนก่อน)
+
+    const PosSync = (function () {
+        let session = null;      // { access_token, refresh_token, expires_at, email }
+        let queue = [];          // งานที่รอส่งขึ้นข้อมูลกลาง
+        let meta = {};           // { merged, lastPull }
+        const mirror = {};       // ค่าล่าสุดที่รู้แล้วของแต่ละคีย์ ใช้เทียบหาส่วนที่เปลี่ยน
+        let applying = false;    // กำลังเขียนข้อมูลที่ดึงมา (ไม่ต้องส่งกลับขึ้นไป)
+        let cashSetFlag = false; // บันทึกครั้งถัดไปเป็นการ "ตั้งยอดเงินใหม่" ไม่ใช่บวก/ลบ
+        let busy = false, timer = null, lastOkAt = 0, lastError = '', online = true;
+        const listeners = [];
+
+        function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+        function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { console.error('sync: เขียน localStorage ไม่ได้', k, e); return false; } }
+        function parse(s, fb) { try { const v = JSON.parse(s); return v == null ? fb : v; } catch (e) { return fb; } }
+        function saveQueue() { lsSet(SYNC_LS.queue, JSON.stringify(queue)); notify(); }
+        function saveMeta() { lsSet(SYNC_LS.meta, JSON.stringify(meta)); }
+        function notify() { listeners.forEach(fn => { try { fn(status()); } catch (e) {} }); }
+
+        function deviceTag() {
+            let t = lsGet(SYNC_LS.device);
+            if (!t || !/^[A-Z0-9]{2}$/.test(t)) {
+                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+                t = chars[Math.floor(Math.random() * chars.length)] + chars[Math.floor(Math.random() * chars.length)];
+                lsSet(SYNC_LS.device, t);
+            }
+            return t;
+        }
+
+        function closeoutId(c) { return c.id || ((c.date || '') + '_' + (c.timestamp || 0)); }
+        function retentionStart() {
+            const now = new Date();
+            const d = new Date(now.getFullYear(), now.getMonth() - (SALE_RETENTION_MONTHS - 1), 1);
+            return getLocalDateString(d);
+        }
+
+        // ---------- คิวงาน ----------
+        function enqueue(op) {
+            // รวมงานซ้ำให้เหลืองานเดียว ลดจำนวนครั้งที่ต้องส่ง
+            if (op.t === 'up') {
+                queue = queue.filter(q => !(q.t === 'up' && q.kind === op.kind && q.id === op.id));
+            } else if (op.t === 'cash_add') {
+                const last = queue[queue.length - 1];
+                if (last && last.t === 'cash_add') { last.d = roundMoney(last.d + op.d); saveQueue(); return; }
+            } else if (op.t === 'cash_set') {
+                // ตั้งยอดใหม่ทั้งยอด งานบวก/ลบที่ยังไม่ได้ส่งก่อนหน้านี้ยังต้องส่ง (เกิดก่อนการนับเงิน) จึงไม่ลบทิ้ง
+            } else if (op.t === 'cfg') {
+                const last = queue[queue.length - 1];
+                if (last && last.t === 'cfg') { Object.assign(last.patch, op.patch); saveQueue(); return; }
+            } else if (op.t === 'stock') {
+                const last = queue[queue.length - 1];
+                if (last && last.t === 'stock') {
+                    Object.keys(op.deltas).forEach(k => { last.deltas[k] = roundKg((last.deltas[k] || 0) + op.deltas[k]); });
+                    if (op.started && (!last.started || op.started < last.started)) last.started = op.started;
+                    saveQueue(); return;
+                }
+            }
+            queue.push(op);
+            saveQueue();
+        }
+        function pendingUp(kind, id) { return queue.some(q => q.t === 'up' && q.kind === kind && q.id === id); }
+
+        // ---------- เทียบค่าเดิม/ค่าใหม่ ----------
+        function byId(arr, idf) { const m = {}; (arr || []).forEach(x => { if (x) m[idf(x)] = x; }); return m; }
+        function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+        function diffKey(key, oldStr, newStr) {
+            if (key === STORAGE_KEYS.products) {
+                const o = byId(parse(oldStr, []), p => p.id), n = byId(parse(newStr, []), p => p.id);
+                Object.keys(n).forEach(id => { if (!same(o[id], n[id])) enqueue({ t: 'up', kind: 'product', id, data: n[id] }); });
+                Object.keys(o).forEach(id => { if (!n[id]) enqueue({ t: 'up', kind: 'product', id, data: o[id], deleted: true }); });
+            } else if (key === STORAGE_KEYS.salesHistory) {
+                // บิลที่หายไปจากเครื่อง = ถูกล้างตามรอบเดือน ไม่ใช่ถูกลบ จึงไม่ลบในข้อมูลกลาง
+                const o = byId(parse(oldStr, []), r => r.ticketNo), n = byId(parse(newStr, []), r => r.ticketNo);
+                Object.keys(n).forEach(id => { if (id && !same(o[id], n[id])) enqueue({ t: 'up', kind: 'sale', id, data: n[id] }); });
+            } else if (key === STORAGE_KEYS.closeouts) {
+                const o = byId(parse(oldStr, []), closeoutId), n = byId(parse(newStr, []), closeoutId);
+                Object.keys(n).forEach(id => { if (!same(o[id], n[id])) enqueue({ t: 'up', kind: 'closeout', id, data: n[id] }); });
+            } else if (key === STORAGE_KEYS.stock) {
+                const o = parse(oldStr, {}) || {}, n = parse(newStr, {}) || {};
+                const ob = o.balances || {}, nb = n.balances || {}, deltas = {};
+                Object.keys(Object.assign({}, ob, nb)).forEach(k => {
+                    const d = roundKg((parseFloat(nb[k]) || 0) - (parseFloat(ob[k]) || 0));
+                    if (d !== 0) deltas[k] = d;
+                });
+                const started = (!o.startedAt && n.startedAt) ? n.startedAt : null;
+                if (Object.keys(deltas).length || started) enqueue({ t: 'stock', deltas, started });
+                const om = byId(o.moves, m => m.id), nm = byId(n.moves, m => m.id);
+                Object.keys(nm).forEach(id => { if (!om[id]) enqueue({ t: 'up', kind: 'stock_move', id, data: nm[id] }); });
+            } else if (key === STORAGE_KEYS.drawerConfig) {
+                const o = parse(oldStr, {}) || {}, n = parse(newStr, {}) || {};
+                const patch = {};
+                SHARED_CFG_KEYS.forEach(k => { if (!same(o[k], n[k]) && n[k] !== undefined) patch[k] = n[k]; });
+                if (Object.keys(patch).length) enqueue({ t: 'cfg', patch });
+                const oc = parseFloat(o.currentCash) || 0, nc = parseFloat(n.currentCash) || 0;
+                if (cashSetFlag) {
+                    cashSetFlag = false;
+                    enqueue({ t: 'cash_set', v: roundMoney(nc) });
+                } else if (roundMoney(nc - oc) !== 0) {
+                    enqueue({ t: 'cash_add', d: roundMoney(nc - oc) });
+                }
+            }
+        }
+
+        function onLocalWrite(key, value) {
+            const old = mirror[key];
+            mirror[key] = value;
+            if (applying || !session || !meta.merged) return;
+            if (old === undefined) return;
+            try { diffKey(key, old, value); } catch (e) { console.error('sync diff', e); }
+            kick(400);
+        }
+
+        // ---------- เรียก Supabase ----------
+        async function http(path, opts, retried) {
+            opts = opts || {};
+            if (session && session.expires_at && Date.now() > session.expires_at - 60000 && !retried) await refresh();
+            const headers = Object.assign({ apikey: SB_KEY, 'Content-Type': 'application/json' }, opts.headers || {});
+            if (session && session.access_token) headers.Authorization = 'Bearer ' + session.access_token;
+            const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+            const to = ctrl ? setTimeout(() => ctrl.abort(), opts.timeout || 15000) : null;
+            let res;
+            try {
+                res = await fetch(SB_URL + path, { method: opts.method || 'GET', headers, body: opts.body, signal: ctrl ? ctrl.signal : undefined });
+            } catch (e) {
+                online = false;
+                throw Object.assign(new Error('ต่อเน็ตไม่ได้'), { offline: true });
+            } finally { if (to) clearTimeout(to); }
+            online = true;
+            if (res.status === 401 && session && !retried) {
+                if (await refresh()) return http(path, opts, true);
+            }
+            const text = await res.text();
+            let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+            if (!res.ok) {
+                const msg = (data && (data.message || data.msg || data.error_description || data.error)) || ('HTTP ' + res.status);
+                throw Object.assign(new Error(msg), { status: res.status });
+            }
+            return data;
+        }
+        function rpc(fn, args) { return http('/rest/v1/rpc/' + fn, { method: 'POST', body: JSON.stringify(args || {}) }); }
+
+        function storeSession(d, email) {
+            session = {
+                access_token: d.access_token, refresh_token: d.refresh_token,
+                expires_at: Date.now() + ((d.expires_in || 3600) * 1000),
+                email: (d.user && d.user.email) || email || (session && session.email) || ''
+            };
+            lsSet(SYNC_LS.session, JSON.stringify(session));
+        }
+        let refreshing = null;
+        function refresh() {
+            if (!session || !session.refresh_token) return Promise.resolve(false);
+            if (refreshing) return refreshing;
+            refreshing = (async () => {
+                try {
+                    const res = await fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', {
+                        method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ refresh_token: session.refresh_token })
+                    });
+                    if (!res.ok) {
+                        if (res.status === 400 || res.status === 401) { lastError = 'ต้องล็อกอินใหม่'; expire(); }
+                        return false;
+                    }
+                    storeSession(await res.json());
+                    return true;
+                } catch (e) { online = false; return false; }
+                finally { refreshing = null; }
+            })();
+            return refreshing;
+        }
+        function expire() {
+            // โทเค็นหมดอายุ/ถูกยกเลิก: หยุดซิงค์ แต่เก็บคิวไว้ส่งต่อหลังล็อกอินใหม่
+            session = null;
+            try { localStorage.removeItem(SYNC_LS.session); } catch (e) {}
+            stop(); notify();
+        }
+
+        // ---------- ส่งคิว ----------
+        async function flush() {
+            while (queue.length) {
+                const op = queue[0];
+                try {
+                    if (op.t === 'up') {
+                        // รวมงาน upsert ที่ติดกันส่งทีเดียว
+                        const batch = [];
+                        for (let i = 0; i < queue.length && queue[i].t === 'up' && batch.length < 50; i++) batch.push(queue[i]);
+                        await http('/rest/v1/pos_records?on_conflict=kind,id', {
+                            method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+                            body: JSON.stringify(batch.map(b => ({ kind: b.kind, id: String(b.id), data: b.data, deleted: !!b.deleted })))
+                        });
+                        queue.splice(0, batch.length);
+                    } else {
+                        if (op.t === 'cash_add') await rpc('pos_cash_add', { p_delta: op.d });
+                        else if (op.t === 'cash_set') await rpc('pos_cash_set', { p_value: op.v });
+                        else if (op.t === 'cfg') await rpc('pos_cfg_merge', { p_patch: op.patch });
+                        else if (op.t === 'stock') await rpc('pos_stock_add', { p_deltas: op.deltas, p_started: op.started || null });
+                        else if (op.t === 'floor') await rpc('pos_ticket_floor', { p_n: op.n });
+                        queue.shift();
+                    }
+                    saveQueue();
+                } catch (e) {
+                    if (e.offline || !e.status || e.status >= 500 || e.status === 401 || e.status === 429) throw e;
+                    // ข้อมูลผิดรูปแบบจนข้อมูลกลางไม่รับ: ข้ามไป ไม่ให้คิวค้างทั้งหมด
+                    console.error('sync: ข้ามงานที่ส่งไม่ได้', op, e);
+                    lastError = 'มีรายการที่ส่งไม่ได้ 1 รายการ: ' + e.message;
+                    queue.shift(); saveQueue();
+                }
+            }
+        }
+
+        // ---------- ดึงข้อมูลกลาง ----------
+        async function fetchRecords(full) {
+            const sel = '/rest/v1/pos_records?select=kind,id,data,deleted,updated_at&order=updated_at.asc&limit=1000';
+            let rows = [];
+            const paged = async q => {
+                let out = [];
+                for (let off = 0; off < 50000; off += 1000) {
+                    const part = await http(sel + q + '&offset=' + off) || [];
+                    out = out.concat(part);
+                    if (part.length < 1000) break;
+                }
+                return out;
+            };
+            if (full || !meta.lastPull) {
+                rows = rows.concat(await paged('&kind=in.(product,closeout,stock_move)'));
+                rows = rows.concat(await paged('&kind=eq.sale&data->>date=gte.' + retentionStart()));
+            } else {
+                let since = new Date(new Date(meta.lastPull).getTime() - 30000).toISOString();
+                for (let page = 0; page < 20; page++) {
+                    const part = await http(sel + '&updated_at=gte.' + encodeURIComponent(since)) || [];
+                    rows = rows.concat(part);
+                    if (part.length < 1000) break;
+                    since = part[part.length - 1].updated_at;
+                }
+            }
+            return rows;
+        }
+        async function fetchState() {
+            const rows = await http('/rest/v1/pos_state?select=key,value') || [];
+            const st = {}; rows.forEach(r => { st[r.key] = r.value; });
+            return st;
+        }
+
+        function writeRaw(key, obj) {
+            const s = JSON.stringify(obj);
+            if (lsGet(key) === s) return false;
+            applying = true;
+            try { if (!lsSet(key, s)) return false; mirror[key] = s; } finally { applying = false; }
+            return true;
+        }
+
+        // เงิน/คลังที่ยังรอส่ง ต้องบวกทับค่าที่ดึงมา ไม่งั้นตัวเลขบนจอจะเด้งกลับ
+        function cashWithPending(serverV) {
+            let v = serverV;
+            queue.forEach(q => { if (q.t === 'cash_set') v = q.v; else if (q.t === 'cash_add') v = roundMoney(v + q.d); });
+            return roundMoney(v);
+        }
+
+        function applyRecords(rows, replaceAll) {
+            const changed = {};
+            if (!rows.length && !replaceAll) return changed;
+            const groups = { product: [], sale: [], closeout: [], stock_move: [] };
+            rows.forEach(r => { if (groups[r.kind]) groups[r.kind].push(r); });
+
+            // สินค้า
+            if (groups.product.length || (replaceAll && groups.product.length)) {
+                let list = replaceAll ? [] : (parse(lsGet(STORAGE_KEYS.products), []) || []);
+                if (replaceAll) {
+                    // คงสินค้าที่ยังรอส่งขึ้นไว้
+                    const local = parse(lsGet(STORAGE_KEYS.products), []) || [];
+                    list = local.filter(p => pendingUp('product', p.id));
+                }
+                groups.product.forEach(r => {
+                    if (pendingUp('product', r.id)) return;
+                    const i = list.findIndex(p => String(p.id) === r.id);
+                    if (r.deleted) { if (i !== -1) list.splice(i, 1); }
+                    else if (i !== -1) list[i] = r.data; else list.push(r.data);
+                });
+                if (writeRaw(STORAGE_KEYS.products, list)) { window.productList = list; changed.products = true; }
+            }
+            // บิล
+            if (groups.sale.length || replaceAll) {
+                const start = retentionStart();
+                let list = parse(lsGet(STORAGE_KEYS.salesHistory), []) || [];
+                if (replaceAll) list = list.filter(s => pendingUp('sale', s.ticketNo));
+                groups.sale.forEach(r => {
+                    if (pendingUp('sale', r.id) || !r.data || (r.data.date || '') < start) return;
+                    const i = list.findIndex(s => s.ticketNo === r.id);
+                    if (i !== -1) list[i] = r.data; else list.push(r.data);
+                });
+                list.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+                if (writeRaw(STORAGE_KEYS.salesHistory, list)) changed.sales = true;
+            }
+            // ปิดยอด
+            if (groups.closeout.length || replaceAll) {
+                let list = parse(lsGet(STORAGE_KEYS.closeouts), []) || [];
+                if (replaceAll) list = list.filter(c => pendingUp('closeout', closeoutId(c)));
+                groups.closeout.forEach(r => {
+                    if (pendingUp('closeout', r.id)) return;
+                    const i = list.findIndex(c => closeoutId(c) === r.id);
+                    if (i !== -1) list[i] = r.data; else list.push(r.data);
+                });
+                list.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+                if (list.length > 90) list = list.slice(list.length - 90);
+                if (writeRaw(STORAGE_KEYS.closeouts, list)) changed.closeouts = true;
+            }
+            // ความเคลื่อนไหวคลัง (ยอดคงเหลือมาจาก pos_state)
+            if (groups.stock_move.length || replaceAll) {
+                const st = loadStock();
+                if (replaceAll) st.moves = st.moves.filter(m => pendingUp('stock_move', m.id));
+                groups.stock_move.forEach(r => {
+                    if (!st.moves.some(m => m.id === r.id)) st.moves.push(r.data);
+                });
+                st.moves.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+                if (st.moves.length > STOCK_MOVES_MAX) st.moves = st.moves.slice(-STOCK_MOVES_MAX);
+                if (writeRaw(STORAGE_KEYS.stock, st)) changed.stock = true;
+            }
+            return changed;
+        }
+
+        function applyState(state) {
+            const changed = {};
+            // ระหว่างกดจ่ายเงิน (ป๊อปอัพเปิดอยู่) ยังไม่แตะเงิน/ตั้งค่า รอบถัดไปค่อยใส่
+            if (window._paymentInProgress) return changed;
+            const cfg = Object.assign({}, window.posConfig || {});
+            let cfgChanged = false;
+            if (state.config) {
+                const pendingKeys = {};
+                queue.forEach(q => { if (q.t === 'cfg') Object.keys(q.patch).forEach(k => { pendingKeys[k] = true; }); });
+                SHARED_CFG_KEYS.forEach(k => {
+                    if (pendingKeys[k] || state.config[k] === undefined) return;
+                    if (!same(cfg[k], state.config[k])) { cfg[k] = state.config[k]; cfgChanged = true; }
+                });
+            }
+            if (state.cash && state.cash.v !== undefined) {
+                const v = cashWithPending(parseFloat(state.cash.v) || 0);
+                if (roundMoney(parseFloat(cfg.currentCash) || 0) !== v) { cfg.currentCash = v; cfgChanged = true; changed.cash = true; }
+            }
+            if (cfgChanged && writeRaw(STORAGE_KEYS.drawerConfig, cfg)) {
+                Object.keys(cfg).forEach(k => { window.posConfig[k] = cfg[k]; });
+                changed.config = true;
+            }
+            if (state.stock) {
+                const st = loadStock();
+                const bal = Object.assign({}, state.stock.balances || {});
+                queue.forEach(q => { if (q.t === 'stock') Object.keys(q.deltas).forEach(k => { bal[k] = roundKg((parseFloat(bal[k]) || 0) + q.deltas[k]); }); });
+                const nb = {}; Object.keys(bal).forEach(k => { nb[k] = roundKg(bal[k]); });
+                if (!same(st.balances, nb) || (state.stock.startedAt && st.startedAt !== state.stock.startedAt)) {
+                    st.balances = nb;
+                    if (state.stock.startedAt) st.startedAt = state.stock.startedAt;
+                    if (writeRaw(STORAGE_KEYS.stock, st)) changed.stock = true;
+                }
+            }
+            if (state.ticket && state.ticket.n) {
+                const local = parseInt(lsGet(STORAGE_KEYS.ticketCounter), 10) || 0;
+                if (state.ticket.n > local) { applying = true; lsSet(STORAGE_KEYS.ticketCounter, String(state.ticket.n)); applying = false; }
+            }
+            return changed;
+        }
+
+        async function pull(full) {
+            const startedAt = new Date().toISOString();
+            const rows = await fetchRecords(full);
+            const state = await fetchState();
+            const c1 = applyRecords(rows, !!full);
+            const c2 = applyState(state);
+            meta.lastPull = startedAt; saveMeta();
+            refreshUI(Object.assign({}, c1, c2));
+        }
+
+        // ---------- รวมข้อมูลเครื่องนี้เข้ากับข้อมูลกลาง (ครั้งแรกที่ล็อกอิน) ----------
+        async function initialMerge() {
+            const state = await fetchState();
+            const rows = await fetchRecords(true);
+            const server = { product: {}, sale: {}, closeout: {}, stock_move: {} };
+            rows.forEach(r => { if (server[r.kind]) server[r.kind][r.id] = r; });
+            const serverInit = !!state.ticket;
+            const dev = deviceTag();
+            const local = {
+                products: parse(lsGet(STORAGE_KEYS.products), []) || [],
+                sales: parse(lsGet(STORAGE_KEYS.salesHistory), []) || [],
+                closeouts: parse(lsGet(STORAGE_KEYS.closeouts), []) || [],
+                stock: loadStock(),
+                cfg: window.posConfig || {},
+                counter: parseInt(lsGet(STORAGE_KEYS.ticketCounter), 10) || 0
+            };
+            const ops = [];
+            const stockDeltas = {};
+            const addStock = (items, sign) => (items || []).forEach(i => {
+                const n = String(i.name || '').trim(); if (!n) return;
+                stockDeltas[n] = roundKg((stockDeltas[n] || 0) + sign * (parseFloat(i.net) || 0));
+            });
+
+            local.products.forEach(p => { if (!server.product[String(p.id)]) ops.push({ t: 'up', kind: 'product', id: String(p.id), data: p }); });
+
+            let renamed = 0;
+            const stockStart = serverInit && state.stock && state.stock.startedAt ? state.stock.startedAt : local.stock.startedAt;
+            local.sales.forEach(s => {
+                if (!s.ticketNo) return;
+                const srv = server.sale[s.ticketNo];
+                if (srv && srv.data && srv.data.timestamp === s.timestamp) return; // บิลเดียวกัน
+                if (srv) { s.ticketNo = s.ticketNo + '-' + dev; renamed++; }
+                ops.push({ t: 'up', kind: 'sale', id: s.ticketNo, data: s });
+                if (serverInit && !s.voided && (s.timestamp || 0) >= stockStart) addStock(s.items, +1);
+            });
+            local.closeouts.forEach(c => { const id = closeoutId(c); if (!server.closeout[id]) ops.push({ t: 'up', kind: 'closeout', id, data: c }); });
+            (local.stock.moves || []).forEach(m => {
+                if (!m.id || server.stock_move[m.id]) return;
+                ops.push({ t: 'up', kind: 'stock_move', id: m.id, data: m });
+                if (serverInit) { const n = m.name; stockDeltas[n] = roundKg((stockDeltas[n] || 0) + (parseFloat(m.kg) || 0)); }
+            });
+
+            if (!serverInit) {
+                // เครื่องแรก: ข้อมูลเครื่องนี้เป็นข้อมูลตั้งต้นของร้าน
+                ops.push({ t: 'stock', deltas: Object.assign({}, local.stock.balances || {}), started: local.stock.startedAt });
+                ops.push({ t: 'cash_set', v: roundMoney(parseFloat(local.cfg.currentCash) || 0) });
+                const patch = {}; SHARED_CFG_KEYS.forEach(k => { if (local.cfg[k] !== undefined) patch[k] = local.cfg[k]; });
+                ops.push({ t: 'cfg', patch });
+            } else {
+                if (Object.keys(stockDeltas).length) ops.push({ t: 'stock', deltas: stockDeltas, started: null });
+                const patch = {}; const sc = state.config || {};
+                SHARED_CFG_KEYS.forEach(k => { if (sc[k] === undefined && local.cfg[k] !== undefined) patch[k] = local.cfg[k]; });
+                if (Object.keys(patch).length) ops.push({ t: 'cfg', patch });
+            }
+            ops.push({ t: 'floor', n: local.counter });
+
+            if (renamed) {
+                // เขียนเลขบิลใหม่ลงเครื่องด้วย จะได้ค้นเจอทั้งในเครื่องและข้อมูลกลาง
+                applying = true; lsSet(STORAGE_KEYS.salesHistory, JSON.stringify(local.sales)); applying = false;
+            }
+            ops.forEach(enqueue);
+            await flush();
+            meta.merged = true; meta.lastPull = null; saveMeta();
+            snapshotMirror();
+            await pull(true);
+            return { firstDevice: !serverInit, pushedSales: ops.filter(o => o.kind === 'sale').length, renamed };
+        }
+
+        // ---------- วงรอบ ----------
+        function kick(delay) {
+            if (!session) return;
+            clearTimeout(timer);
+            timer = setTimeout(cycle, delay || 0);
+        }
+        function stop() { clearTimeout(timer); timer = null; }
+        async function cycle() {
+            if (!session || busy) { if (session) kick(SYNC_POLL_MS); return; }
+            busy = true;
+            try {
+                if (!meta.merged) await initialMerge();
+                await flush();
+                await pull(false);
+                lastOkAt = Date.now(); lastError = '';
+            } catch (e) {
+                if (!e.offline) { lastError = e.message || String(e); console.error('sync', e); }
+            } finally {
+                busy = false; notify();
+                if (session) kick(document.hidden ? SYNC_POLL_MS * 5 : SYNC_POLL_MS);
+            }
+        }
+
+        function snapshotMirror() {
+            [STORAGE_KEYS.products, STORAGE_KEYS.salesHistory, STORAGE_KEYS.closeouts, STORAGE_KEYS.stock, STORAGE_KEYS.drawerConfig]
+                .forEach(k => { const v = lsGet(k); mirror[k] = v === null ? JSON.stringify(k === STORAGE_KEYS.stock ? {} : (k === STORAGE_KEYS.drawerConfig ? {} : [])) : v; });
+        }
+
+        // ---------- อัปเดตหน้าจอเมื่อมีข้อมูลจากเครื่องอื่น ----------
+        function refreshUI(c) {
+            try {
+                if (c.products) {
+                    renderProducts();
+                    if (document.getElementById('productsSection').style.display !== 'none') renderManagerProducts();
+                    if (currentProduct) {
+                        const p = (window.productList || []).find(x => x.id === currentProduct.id);
+                        if (!p) { currentProduct = null; document.getElementById('selectedProdNameText').innerText = 'กรุณาเลือกสินค้า'; }
+                        else document.querySelectorAll('.prod-card').forEach(el => { if (el.dataset.id === String(p.id)) el.classList.add('selected'); });
+                    }
+                }
+                if (c.cash || c.config) {
+                    const cash = parseFloat((window.posConfig || {}).currentCash) || 0;
+                    document.getElementById('cashInDrawer').innerText = cash.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    renderDrawerMode();
+                }
+                const mgrOpen = document.getElementById('managerSection').style.display !== 'none';
+                const anyModal = Array.prototype.some.call(document.querySelectorAll('.modal'), m => m.style.display === 'flex');
+                const search = document.getElementById('searchTicket');
+                if (mgrOpen && !anyModal && (c.sales || c.stock || c.closeouts) && window._currentReport && !(search && search.value)) {
+                    const keepY = window.scrollY;
+                    loadReport(window._currentReport);
+                    window.scrollTo(0, keepY);
+                }
+            } catch (e) { console.error('sync refreshUI', e); }
+        }
+
+        // ---------- ใช้จากภายนอก ----------
+        function status() {
+            return {
+                enabled: !!session, email: session ? session.email : '', pending: queue.length,
+                online, lastOkAt, lastError, merged: !!meta.merged, busy
+            };
+        }
+
+        async function login(email, password) {
+            if (!SB_KEY) throw new Error('หน้าทดลองนี้ซิงค์ไม่ได้ ใช้ได้ในระบบจริงหลังอัปโหลดไฟล์');
+            const res = await fetch(SB_URL + '/auth/v1/token?grant_type=password', {
+                method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            }).catch(() => { throw new Error('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง'); });
+            const d = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                const m = d.error_description || d.msg || d.message || '';
+                throw new Error(/invalid/i.test(m) ? 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' : (/confirm/i.test(m) ? 'บัญชียังไม่ได้ยืนยันอีเมล (ตอนสร้างบัญชีให้ติ๊ก Auto Confirm)' : (m || 'ล็อกอินไม่สำเร็จ')));
+            }
+            storeSession(d, email);
+            const ok = await rpc('pos_claim', {});
+            if (ok !== true) {
+                const em = session.email;
+                expire();
+                throw new Error('บัญชี ' + em + ' ไม่ใช่บัญชีร้าน ใช้บัญชีเดียวกับเครื่องแรก');
+            }
+            meta.merged = false; meta.lastPull = null; saveMeta();
+            // งานบิล/สินค้า/คลังที่ค้างจากครั้งก่อน การรวมข้อมูลด้านล่างจะคำนวณใหม่เอง เก็บไว้แค่งานเงินกับตั้งค่า
+            queue = queue.filter(q => q.t === 'cash_add' || q.t === 'cash_set' || q.t === 'cfg'); saveQueue();
+            snapshotMirror();
+            busy = true;
+            try { return await initialMerge(); }
+            finally { busy = false; lastOkAt = Date.now(); notify(); kick(SYNC_POLL_MS); }
+        }
+
+        function logout() {
+            if (session && session.access_token) {
+                fetch(SB_URL + '/auth/v1/logout', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + session.access_token } }).catch(() => {});
+            }
+            expire();
+            meta.merged = false; meta.lastPull = null; saveMeta();
+        }
+
+        // เลขบิลจากข้อมูลกลาง ถ้าไม่ได้ (ออฟไลน์/ยังไม่ล็อกอิน) ใช้เลขในเครื่องแทน
+        async function nextTicket() {
+            if (session && meta.merged) {
+                try {
+                    const n = await http('/rest/v1/rpc/pos_next_ticket', { method: 'POST', body: '{}', timeout: 5000 });
+                    if (typeof n === 'number' && n > 0) {
+                        const local = parseInt(lsGet(STORAGE_KEYS.ticketCounter), 10) || 0;
+                        if (n > local) lsSet(STORAGE_KEYS.ticketCounter, String(n));
+                        return 'RN' + String(n).padStart(6, '0');
+                    }
+                } catch (e) { console.warn('ขอเลขบิลจากข้อมูลกลางไม่ได้ ใช้เลขในเครื่อง', e); }
+                return getNextTicketNumber() + '-' + deviceTag();
+            }
+            return getNextTicketNumber();
+        }
+
+        function init() {
+            session = parse(lsGet(SYNC_LS.session), null);
+            queue = parse(lsGet(SYNC_LS.queue), []) || [];
+            meta = parse(lsGet(SYNC_LS.meta), {}) || {};
+            snapshotMirror();
+            if (session) kick(300);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(200); });
+            window.addEventListener('online', () => kick(200));
+            notify();
+        }
+
+        return {
+            init, login, logout, nextTicket, status, onLocalWrite,
+            markCashSet: () => { if (session && meta.merged) cashSetFlag = true; },
+            syncNow: () => kick(0),
+            resetMerge: () => { meta.merged = false; meta.lastPull = null; saveMeta(); },
+            onChange: fn => { listeners.push(fn); },
+            _test: { mirror, get queue() { return queue; }, diffKey, applyRecords, applyState, cycle, flush, pull, initialMerge }
+        };
+    })();
+    window.PosSync = PosSync;
+
+    // ==========================================================================
+    // แถบยอดรวมล่างจอ (มือถือ)
+    // ==========================================================================
+    function renderMobilePayBar(count, total) {
+        const t = document.getElementById('mobileTotal');
+        const c = document.getElementById('mobileCount');
+        if (t) t.innerText = (total || 0).toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ฿';
+        if (c) c.innerText = count ? ('รวม ' + count + ' รายการ') : 'ยังไม่มีรายการ';
+    }
+
+    // ==========================================================================
+    // ป๊อปอัพใบรับ: แสดงใบรับแบบเดียวกับที่เครื่องพิมพ์จะพิมพ์ (32 ช่องต่อบรรทัด)
+    // ==========================================================================
+    // แปลงข้อความสั่งพิมพ์ (มีคำสั่ง ESC) เป็นบรรทัดสำหรับแสดงบนจอ
+    function receiptTextToHtml(text) {
+        const lines = [];
+        let cur = '', center = false, lineCenter = false, started = false;
+        const pushLine = () => { lines.push({ text: cur, center: lineCenter }); cur = ''; started = false; };
+        for (let i = 0; i < text.length; i++) {
+            const ch = text[i];
+            if (ch === '\x1B') {
+                const cmd = text[i + 1];
+                if (cmd === 'a') { center = text.charCodeAt(i + 2) === 1; i += 2; }
+                else if (cmd === '@') { i += 1; }
+                else { i += 2; } // ESC M n, ESC 3 n, ESC E n ฯลฯ
+                if (!started) lineCenter = center;
+                continue;
+            }
+            if (ch === '\n') { pushLine(); lineCenter = center; continue; }
+            if (!started) { lineCenter = center; started = true; }
+            cur += ch;
+        }
+        if (cur) pushLine();
+        while (lines.length && !lines[lines.length - 1].text.trim()) lines.pop();
+        return lines.map(l => {
+            const cells = [];
+            for (const ch of l.text) {
+                if (isThaiCombining(ch) && cells.length) cells[cells.length - 1] += ch;
+                else cells.push(ch === ' ' ? '\u00A0' : ch);
+            }
+            return '<div class="rp-line' + (l.center ? ' c' : '') + '">' + cells.map(c => '<span class="rp-cell">' + escapeHtml(c) + '</span>').join('') + '</div>';
+        }).join('');
+    }
+
+    // mode: 'pay' (จ่ายจากเก๊ะ) | 'record' (โหมดเก๊ะปิด) | 'reprint' (พิมพ์ซ้ำ) — คืนค่า true เมื่อกดยืนยัน
+    function showReceiptPopup(o) {
+        return new Promise(resolve => {
+            const modal = document.getElementById('receiptPopup');
+            const feed = document.getElementById('rpFeed');
+            const paper = document.getElementById('rpPaper');
+            const okBtn = document.getElementById('rpOk');
+            const cancelBtn = document.getElementById('rpCancel');
+            const money = n => (n || 0).toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            paper.innerHTML = receiptTextToHtml(buildReceiptText(o.items || [], o.total || 0, o.ticketNo || 'RN------', o.extra || {}));
+            const note = document.getElementById('rpNote');
+            if (o.mode === 'reprint') {
+                note.textContent = 'พิมพ์ซ้ำบิล ' + (o.ticketNo || '') + ' (ไม่แตะเงินในเก๊ะ)';
+                okBtn.textContent = 'พิมพ์'; cancelBtn.textContent = 'ปิด';
+            } else if (o.mode === 'record') {
+                note.textContent = 'โหมดเก๊ะปิด: บันทึก ' + money(o.total) + ' บาท ไม่หักเงินในเก๊ะ';
+                okBtn.textContent = 'บันทึก & พิมพ์'; cancelBtn.textContent = 'แก้ไขบิล';
+            } else {
+                note.textContent = 'จ่ายเงินให้ผู้ขาย ' + money(o.total) + ' บาท';
+                okBtn.textContent = 'จ่ายเงิน & พิมพ์'; cancelBtn.textContent = 'แก้ไขบิล';
+            }
+            // เลื่อนใบรับออกจากเครื่องพิมพ์ทุกครั้งที่เปิด
+            feed.classList.remove('done'); feed.scrollTop = 0;
+            paper.classList.remove('rp-anim'); void paper.offsetWidth; paper.classList.add('rp-anim');
+            const finish = () => feed.classList.add('done');
+            paper.addEventListener('animationend', finish, { once: true });
+            setTimeout(finish, 2200); // เผื่อเบราว์เซอร์ที่ไม่ส่ง animationend (เช่น ปิดการเคลื่อนไหว)
+            modal.style.display = 'flex';
+            const done = v => {
+                modal.style.display = 'none';
+                okBtn.onclick = null; cancelBtn.onclick = null;
+                resolve(v);
+            };
+            okBtn.onclick = () => { triggerHaptic(); done(true); };
+            cancelBtn.onclick = () => done(false);
+        });
+    }
+
+    // ==========================================================================
+    // หน้าต่างซิงค์ + ป้ายสถานะ
+    // ==========================================================================
+    function renderSyncBadge(st) {
+        const b = document.getElementById('syncBadge');
+        const t = document.getElementById('syncStatusText');
+        if (!b || !t) return;
+        let cls = 's-off', text = 'ซิงค์: ปิด';
+        if (st.enabled) {
+            if (st.pending && !st.online) { cls = 's-wait'; text = 'ออฟไลน์ รอส่ง ' + st.pending; }
+            else if (st.pending) { cls = 's-wait'; text = 'กำลังซิงค์ ' + st.pending; }
+            else if (st.lastError) { cls = 's-err'; text = 'ซิงค์มีปัญหา'; }
+            else { cls = 's-ok'; text = 'ซิงค์แล้ว'; }
+        }
+        b.className = 'cash-badge ' + cls;
+        t.textContent = text;
+        if (document.getElementById('syncModal').style.display === 'flex') renderSyncModal();
+    }
+    function setSyncMsg(text, kind) {
+        const m = document.getElementById('syncMsg');
+        m.textContent = text || '';
+        m.className = 'sync-msg' + (text ? ' ' + (kind || 'info') : '');
+    }
+    function renderSyncModal() {
+        const st = PosSync.status();
+        document.getElementById('syncLoggedOut').style.display = st.enabled ? 'none' : 'block';
+        document.getElementById('syncLoggedIn').style.display = st.enabled ? 'block' : 'none';
+        if (st.enabled) {
+            const last = st.lastOkAt ? new Date(st.lastOkAt).toLocaleTimeString('th-TH') : '-';
+            const row = (k, v) => '<div><span>' + escapeHtml(k) + '</span><b>' + escapeHtml(v) + '</b></div>';
+            document.getElementById('syncInfo').innerHTML =
+                row('บัญชีร้าน', st.email || '-') +
+                row('ซิงค์ล่าสุด', last) +
+                row('รอส่งขึ้นข้อมูลกลาง', st.pending + ' รายการ') +
+                row('อินเทอร์เน็ต', st.online ? 'ต่ออยู่' : 'หลุด (บันทึกในเครื่องไว้ก่อน)') +
+                (st.lastError ? row('ปัญหาล่าสุด', st.lastError) : '');
+        }
+    }
+    function openSyncModal() {
+        setSyncMsg('');
+        renderSyncModal();
+        document.getElementById('syncModal').style.display = 'flex';
+    }
+    function closeSyncModal() {
+        document.getElementById('syncPass').value = '';
+        document.getElementById('syncModal').style.display = 'none';
+    }
+    async function doSyncLogin() {
+        const email = (document.getElementById('syncEmail').value || '').trim();
+        const pass = document.getElementById('syncPass').value || '';
+        if (!email || !pass) { setSyncMsg('กรอกอีเมลและรหัสผ่านของบัญชีร้านก่อน', 'err'); return; }
+        const btn = document.getElementById('syncLoginBtn');
+        btn.disabled = true; btn.textContent = 'กำลังล็อกอินและรวมข้อมูล...';
+        setSyncMsg('');
+        try {
+            const r = await PosSync.login(email, pass);
+            window._reservedTicket = null; // เลขบิลที่จองไว้ก่อนล็อกอินเป็นเลขในเครื่อง ห้ามใช้ต่อ
+            document.getElementById('syncPass').value = '';
+            loadDrawerConfig(); renderProducts(); renderManagerProducts(); renderStaffBadge();
+            let msg = r.firstDevice
+                ? 'เริ่มซิงค์แล้ว เครื่องนี้เป็นเครื่องแรก ข้อมูลในเครื่องนี้เป็นข้อมูลตั้งต้นของร้าน'
+                : 'เริ่มซิงค์แล้ว รวมบิลจากเครื่องนี้ ' + r.pushedSales + ' บิลเข้ากับข้อมูลกลาง';
+            if (r.renamed) msg += ' (มี ' + r.renamed + ' บิลที่เลขซ้ำกับเครื่องอื่น ระบบเติมรหัสเครื่องท้ายเลขบิลให้)';
+            if (!r.firstDevice) msg += ' ยอดเงินในเก๊ะใช้ยอดกลาง ถ้าไม่ตรงกับเงินจริง ให้นับเงินตั้งแก๊ะใหม่';
+            setSyncMsg(msg, 'info');
+            renderSyncModal();
+        } catch (e) {
+            setSyncMsg(e.message || 'ล็อกอินไม่สำเร็จ', 'err');
+        } finally {
+            btn.disabled = false; btn.textContent = 'ล็อกอินและเริ่มซิงค์';
+        }
+    }
+    function doSyncLogout() {
+        const st = PosSync.status();
+        if (!confirm('ออกจากระบบซิงค์ในเครื่องนี้?\n\nข้อมูลในเครื่องยังอยู่ แต่จะไม่ตรงกับเครื่องอื่นจนกว่าจะล็อกอินใหม่'
+            + (st.pending ? '\n\nยังมี ' + st.pending + ' รายการที่ยังไม่ได้ส่งขึ้นข้อมูลกลาง จะส่งต่อเมื่อล็อกอินใหม่' : ''))) return;
+        PosSync.logout();
+        window._reservedTicket = null;
+        setSyncMsg('ออกจากระบบซิงค์แล้ว เครื่องนี้ใช้ข้อมูลในเครื่องอย่างเดียว', 'info');
+        renderSyncModal();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.body.classList.add('tab-pos');
+        renderMobilePayBar(cart.length, cart.reduce((s, i) => s + (i.subtotal || 0), 0));
+        const sm = document.getElementById('syncModal');
+        sm.addEventListener('click', e => { if (e.target === sm) closeSyncModal(); });
+        document.getElementById('syncPass').addEventListener('keydown', e => { if (e.key === 'Enter') doSyncLogin(); });
+    });
 </script>
 </body>
 </html>
