@@ -298,6 +298,18 @@
         .numpad-open-btn:active { background: #d6f2e0; }
         .grand-box { background: var(--mint) !important; border-color: #c9ecd6 !important; }
         #mobilePayBar { display: none; }
+        /* ยอดรวม + ปุ่มจ่ายเงิน ติดขอบล่างจอบน iPad/จอใหญ่ ไม่ต้องเลื่อนหา */
+        @media (min-width: 761px) {
+            .pay-dock { position: -webkit-sticky; position: sticky; bottom: 0; z-index: 5; background: #fff;
+                        margin: 0 -6px; padding: 2px 6px 12px; border-radius: 0 0 18px 18px; box-shadow: 0 -10px 14px -10px rgba(0,0,0,0.12); }
+            .pay-dock .btn-pay { margin-top: 10px; }
+        }
+        /* iPad โหมดเว้นแถบจอเสีย: กล่องสินค้าสูงพอดีจอ เลื่อนดูในกล่องได้ และมีขอบจางบอกว่ายังมีสินค้าต่อ */
+        .avoid-band .product-grid {
+            max-height: calc(100vh - 250px); padding-bottom: 14px;
+            -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
+            mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
+        }
         /* กันเนื้อหาดันความกว้างเกินจอ: ให้คอลัมน์หดได้ ชื่อยาวตัดด้วย ... */
         .pos-layout > * { min-width: 0; }
         .input-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -386,6 +398,9 @@
             #mobilePayBar .mp-go { border: none; background: #16a34a; color: #fff; border-radius: 14px; padding: 13px 18px; font-size: 15px; font-weight: 700; font-family: inherit; }
             #mobilePayBar .mp-go:active { opacity: 0.75; }
             body:not(.avoid-band) .pay-in-panel, body:not(.avoid-band) .grand-box { display: none !important; }
+            /* ตอนแป้นพิมพ์ขึ้น ซ่อนแถบล่างทั้งหมด ไม่ให้ลอยมาบังช่องที่กำลังพิมพ์ */
+            body.kb-open:not(.avoid-band) .nav-actions, body.kb-open:not(.avoid-band) #mobilePayBar { display: none !important; }
+            body.kb-open:not(.avoid-band), body.kb-open.tab-pos:not(.avoid-band) { padding-bottom: 45vh; }
             body:not(.avoid-band) .panel { padding: 12px; border-radius: 18px; }
             body:not(.avoid-band) .product-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; max-height: 46vh; }
             body:not(.avoid-band) .pos-layout .cart-table { table-layout: fixed; }
@@ -541,12 +556,12 @@
                 <input type="text" id="sellerName" placeholder="ชื่อ / เบอร์โทร (เว้นว่างได้)" style="font-weight:500;">
             </div>
 
-            <div class="grand-box" style="display:flex; justify-content:space-between; margin-top:14px; padding:12px; background:#effaf3; border-radius:14px; border:1px solid #c9ecd6;">
+            <div class="pay-dock"><div class="grand-box" style="display:flex; justify-content:space-between; margin-top:14px; padding:12px; background:#effaf3; border-radius:14px; border:1px solid #c9ecd6;">
                 <span style="font-weight:700; font-size:16px;">ยอดรวมทั้งสิ้น:</span>
                 <span id="grandTotal" style="color:var(--apple-blue); font-weight:800; font-size:20px;">0.00 ฿</span>
             </div>
 
-            <button class="btn btn-pay pay-in-panel" type="button" onclick="triggerHaptic(); processPayment();"><svg class="ic" aria-hidden="true"><use href="#i-banknote"/></svg>จ่ายเงิน & พิมพ์ใบเสร็จ</button>
+            <button class="btn btn-pay pay-in-panel" type="button" onclick="triggerHaptic(); processPayment();"><svg class="ic" aria-hidden="true"><use href="#i-banknote"/></svg>จ่ายเงิน & พิมพ์ใบเสร็จ</button></div>
         </div>
     </div>
 
@@ -4710,6 +4725,50 @@
         };
     })();
     window.PosSync = PosSync;
+
+    // ==========================================================================
+    // แป้นพิมพ์บนมือถือ: ซ่อนแถบล่างตอนพิมพ์ และเลื่อนช่องที่พิมพ์ให้อยู่กลางจอ
+    // ==========================================================================
+    (function () {
+        function isTypingField(el) {
+            if (!el || !el.tagName) return false;
+            var tag = el.tagName.toLowerCase();
+            if (tag === 'textarea' || tag === 'select') return true;
+            if (tag !== 'input' || el.readOnly || el.disabled) return false;
+            return !/^(button|submit|checkbox|radio|range|color|file|reset|image|hidden)$/i.test(el.type || '');
+        }
+        function isPhone() { return window.matchMedia && window.matchMedia('(max-width: 760px)').matches; }
+        var kbTimer = null;
+        function setKb(on) { document.body.classList.toggle('kb-open', !!on); }
+        document.addEventListener('focusin', function (e) {
+            if (!isTypingField(e.target)) return;
+            clearTimeout(kbTimer);
+            setKb(true);
+            if (!isPhone()) return;
+            var el = e.target;
+            setTimeout(function () {
+                // วางช่องไว้กลางพื้นที่ที่มองเห็นจริงเหนือแป้นพิมพ์ (visualViewport) ไม่ใช่กลางจอทั้งจอ
+                var vv = window.visualViewport;
+                var visH = vv ? vv.height : window.innerHeight;
+                var r = el.getBoundingClientRect();
+                var offTop = vv ? vv.offsetTop : 0;
+                var delta = (r.top - offTop) - Math.max(12, (visH - r.height) / 2);
+                if (Math.abs(delta) > 8) window.scrollBy(0, delta);
+            }, 320);
+        });
+        document.addEventListener('focusout', function () {
+            clearTimeout(kbTimer);
+            kbTimer = setTimeout(function () { if (!isTypingField(document.activeElement)) setKb(false); }, 150);
+        });
+        // ช่วยอีกชั้น: ถ้าจอที่มองเห็นเตี้ยลงมาก (แป้นพิมพ์ขึ้น) ถือว่ากำลังพิมพ์
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', function () {
+                var open = window.visualViewport.height * (window.visualViewport.scale || 1) < window.innerHeight * 0.78;
+                if (open) setKb(true);
+                else if (!isTypingField(document.activeElement)) setKb(false);
+            });
+        }
+    })();
 
     // ==========================================================================
     // แถบยอดรวมล่างจอ (มือถือ)
