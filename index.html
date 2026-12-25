@@ -298,6 +298,17 @@
         .numpad-open-btn:active { background: #d6f2e0; }
         .grand-box { background: var(--mint) !important; border-color: #c9ecd6 !important; }
         #mobilePayBar { display: none; }
+        /* กันเนื้อหาดันความกว้างเกินจอ: ให้คอลัมน์หดได้ ชื่อยาวตัดด้วย ... */
+        .pos-layout > * { min-width: 0; }
+        .input-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .field { min-width: 0; }
+        .field input { width: 100%; min-width: 0; }
+        .prod-card { min-width: 0; }
+        .numpad-open-btn { color: #15803d; }
+        .panel-title { gap: 6px; flex-wrap: wrap; }
+        .panel-title > span { min-width: 0; }
+        #selectedProdNameText { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        @media (max-width: 850px) { .pos-layout { grid-template-columns: minmax(0, 1fr); } }
 
         /* ป้ายสถานะซิงค์ */
         #syncBadge { cursor: pointer; }
@@ -334,9 +345,10 @@
         .rp-paper.rp-anim { animation: rpFeed 1.8s cubic-bezier(.3,.1,.3,1) both; }
         @keyframes rpFeed { from { transform: translateY(-100%); } to { transform: translateY(0); } }
         @media (prefers-reduced-motion: reduce) { .rp-paper.rp-anim { animation: none; } }
-        .rp-line { white-space: nowrap; min-height: 1.45em; }
-        .rp-line.c { text-align: center; }
-        .rp-cell { display: inline-block; width: 0.6em; text-align: center; overflow: visible; }
+        .rp-line { position: relative; white-space: nowrap; height: 1.5em; }
+        .rp-line.c { text-align: center; height: auto; min-height: 1.5em; white-space: normal; }
+        .rp-run { position: absolute; top: 0; }
+        .rp-dash { border-top: 1.5px dashed #111; margin: 0.7em 0 0.6em; }
         .rp-note { font-size: 13px; font-weight: 600; text-align: center; margin-top: 10px; min-height: 1em; }
         .rp-btns { display: flex; gap: 8px; margin-top: 10px; width: 100%; justify-content: center; }
         .rp-btns button { border: none; border-radius: 99px; padding: 13px 22px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
@@ -348,7 +360,10 @@
         @media (max-width: 760px) {
             body:not(.avoid-band) { padding: calc(var(--sat) + 8px) 10px calc(80px + var(--sab)) 10px; }
             body.tab-pos:not(.avoid-band) { padding-bottom: calc(150px + var(--sab)); }
-            body:not(.avoid-band) .top-bar { padding: 8px 10px; gap: 6px; border-radius: 16px; }
+            html, body:not(.avoid-band) { overflow-x: hidden; }
+            body:not(.avoid-band) { max-width: 100vw; }
+            /* backdrop-filter ทำให้เมนู position:fixed ติดอยู่ในหัวจอแทนล่างจอ จึงปิดบนมือถือ */
+            body:not(.avoid-band) .top-bar { padding: 8px 10px; gap: 6px; border-radius: 16px; backdrop-filter: none; -webkit-backdrop-filter: none; }
             body:not(.avoid-band) .brand { font-size: 15px; width: 100%; }
             body:not(.avoid-band) .cash-badge { padding: 5px 10px; font-size: 12px; }
             body:not(.avoid-band) .nav-actions {
@@ -372,7 +387,16 @@
             #mobilePayBar .mp-go:active { opacity: 0.75; }
             body:not(.avoid-band) .pay-in-panel, body:not(.avoid-band) .grand-box { display: none !important; }
             body:not(.avoid-band) .panel { padding: 12px; border-radius: 18px; }
-            body:not(.avoid-band) .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-height: 46vh; }
+            body:not(.avoid-band) .product-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; max-height: 46vh; }
+            body:not(.avoid-band) .pos-layout .cart-table { table-layout: fixed; }
+            body:not(.avoid-band) .pos-layout .cart-table th, body:not(.avoid-band) .pos-layout .cart-table td { overflow-wrap: anywhere; padding: 6px 4px; }
+            body:not(.avoid-band) .pos-layout .cart-table th:nth-child(1) { width: 34%; }
+            body:not(.avoid-band) .pos-layout .cart-table th:nth-child(3) { width: 24%; }
+            body:not(.avoid-band) .pos-layout .cart-table th:nth-child(4) { width: 34px; }
+            body:not(.avoid-band) #productsSection .cart-table th, body:not(.avoid-band) #productsSection .cart-table td { padding: 8px 4px; }
+            body:not(.avoid-band) #managerProductTable td:last-child { white-space: normal !important; width: 1%; }
+            body:not(.avoid-band) #managerProductTable td:last-child button { display: block; margin: 3px 0 3px auto; }
+            body:not(.avoid-band) #managerSection table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
             body:not(.avoid-band) .prod-card { padding: 8px 6px; border-radius: 14px; }
             body:not(.avoid-band) .prod-img { height: 54px; }
             body:not(.avoid-band) .prod-name { font-size: 12px; }
@@ -4520,13 +4544,23 @@
         }
         if (cur) pushLine();
         while (lines.length && !lines[lines.length - 1].text.trim()) lines.pop();
+        // วางข้อความแต่ละช่วงตามตำแหน่งคอลัมน์ (32 ช่อง) แต่ให้เบราว์เซอร์วาดตัวอักษรไทยเองทั้งคำ
+        // ไม่แยกทีละตัว จึงไม่เกิดสระลอย/ตัวซ้อน (เครื่องพิมพ์จริงใช้ฟอนต์ของมันเอง ไม่เกี่ยวกับส่วนนี้)
+        const W = 32;
         return lines.map(l => {
-            const cells = [];
-            for (const ch of l.text) {
-                if (isThaiCombining(ch) && cells.length) cells[cells.length - 1] += ch;
-                else cells.push(ch === ' ' ? '\u00A0' : ch);
+            const t = l.text.replace(/\s+$/, '');
+            if (/^-{8,}$/.test(t.trim())) return '<div class="rp-dash"></div>';
+            if (l.center) return '<div class="rp-line c">' + escapeHtml(t.trim()) + '</div>';
+            let html = '';
+            const re = /\S+(?: \S+)*/g;
+            let m;
+            while ((m = re.exec(t))) {
+                const col = thaiWidth(t.slice(0, m.index));
+                const w = thaiWidth(m[0]);
+                const pos = (col > 0 && col + w >= W) ? 'right:0' : 'left:' + (col / W * 100).toFixed(2) + '%';
+                html += '<span class="rp-run" style="' + pos + '">' + escapeHtml(m[0]) + '</span>';
             }
-            return '<div class="rp-line' + (l.center ? ' c' : '') + '">' + cells.map(c => '<span class="rp-cell">' + escapeHtml(c) + '</span>').join('') + '</div>';
+            return '<div class="rp-line">' + html + '</div>';
         }).join('');
     }
 
