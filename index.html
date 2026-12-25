@@ -2575,6 +2575,284 @@
         return window._jsPdfLoading;
     }
 
+    // ---------- วาดรายงาน PDF (3 แบบ โทนเดียวกับหน้าจอ A) ----------
+    // วาดลง canvas ก่อนแล้วค่อยฝังใน PDF เพื่อให้ภาษาไทยถูกต้องทุกเครื่อง
+    // style: 'card' (หัวเขียว) | 'minimal' (มินิมอล) | 'chart' (มีกราฟ)
+    var REPORT_FONT = "'Prompt', 'Sarabun', sans-serif";
+    var RG = { green: '#16a34a', dark: '#15803d', deep: '#14532d', mint: '#effaf3', mint2: '#dcf5e5', line: '#e5efe8', text: '#111827', sub: '#6b7280', faint: '#9ca3af', zebra: '#f7fbf8' };
+    var TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+
+    function reportPeriodText(p) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p || '');
+        if (m) return 'วันที่ ' + (+m[3]) + ' ' + TH_MONTHS[+m[2] - 1] + ' ' + (+m[1] + 543);
+        m = /^(\d{4})-(\d{2})$/.exec(p || '');
+        if (m) return 'เดือน' + TH_MONTHS[+m[2] - 1] + ' ' + (+m[1] + 543);
+        return p || '';
+    }
+    function rptNum(s) { var v = parseFloat(String(s).replace(/[^0-9.\-]/g, '')); return isNaN(v) ? 0 : v; }
+    function rptRound(ctx, x, y, w, h, r) {
+        r = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+    }
+    function rptFit(ctx, text, maxW) {
+        text = String(text);
+        if (ctx.measureText(text).width <= maxW) return text;
+        while (text.length > 1 && ctx.measureText(text + '…').width > maxW) text = text.slice(0, -1);
+        return text + '…';
+    }
+    function rptText(ctx, text, x, y, font, color, align, maxW) {
+        ctx.font = font; ctx.fillStyle = color;
+        var t = maxW ? rptFit(ctx, text, maxW) : String(text);
+        var w = ctx.measureText(t).width;
+        ctx.fillText(t, align === 'right' ? x - w : align === 'center' ? x - w / 2 : x, y);
+        return w;
+    }
+    function rptIsProductTable(data) { return data.tableHead && data.tableHead[0] === 'สินค้า' && data.tableRows.length > 0; }
+    function rptHeadline(data) {
+        // ยอดรวมใช้เป็นตัวเลขเด่น ถ้าไม่มี headline ให้หาจาก stats
+        if (data.headline) return data.headline;
+        for (var i = 0; i < data.stats.length; i++) if (/ยอดรวม|มูลค่า/.test(data.stats[i][0])) return data.stats[i][1];
+        return '';
+    }
+    function rptFooter(ctx, W, y, color) {
+        y += 26;
+        ctx.strokeStyle = RG.line; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(W - 40, y); ctx.stroke();
+        y += 14;
+        rptText(ctx, 'ออกรายงาน ' + new Date().toLocaleString('th-TH') + '  ·  หจก.รุ่งนภา รีไซเคิล', W / 2, y, '13px ' + REPORT_FONT, color || RG.faint, 'center');
+        return y + 40;
+    }
+    function rptLogo(ctx, x, y, size, bg, fg) {
+        // วงกลมพร้อมลูกศรวนแบบรีไซเคิล (วาดเอง ไม่พึ่งอีโมจิ)
+        ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2); ctx.fill();
+        var cx = x + size / 2, cy = y + size / 2, r = size * 0.26;
+        ctx.strokeStyle = fg; ctx.lineWidth = size * 0.085; ctx.lineCap = 'round';
+        for (var k = 0; k < 3; k++) {
+            var a0 = k * 2 * Math.PI / 3 - Math.PI / 2 + 0.35, a1 = a0 + 2 * Math.PI / 3 - 0.7;
+            ctx.beginPath(); ctx.arc(cx, cy, r, a0, a1); ctx.stroke();
+            var ax = cx + r * Math.cos(a1), ay = cy + r * Math.sin(a1), t = a1 + Math.PI / 2, s = size * 0.1;
+            ctx.fillStyle = fg; ctx.beginPath();
+            ctx.moveTo(ax + s * Math.cos(t), ay + s * Math.sin(t));
+            ctx.lineTo(ax + s * 0.9 * Math.cos(t + 2.3), ay + s * 0.9 * Math.sin(t + 2.3));
+            ctx.lineTo(ax + s * 0.9 * Math.cos(t - 2.3), ay + s * 0.9 * Math.sin(t - 2.3));
+            ctx.closePath(); ctx.fill();
+        }
+        ctx.lineCap = 'butt';
+    }
+
+    // ตารางที่ใช้ร่วมกัน: showBar = แสดงแถบสัดส่วนยอดเงินใต้ชื่อสินค้า
+    function rptTable(ctx, data, W, M, y, opt) {
+        var rows = data.tableRows, head = data.tableHead;
+        var isProd = rptIsProductTable(data);
+        var showBar = opt.showBar && isProd;
+        var total = 0; rows.forEach(function (r) { total += rptNum(r[2]); });
+        var rowH = showBar ? 50 : 40;
+        var c1 = M + 18, c2 = M + (W - 2 * M) * 0.56, c3 = W - M - 18;
+        if (opt.headBg) { ctx.fillStyle = opt.headBg; rptRound(ctx, M, y, W - 2 * M, 40, 12); ctx.fill(); }
+        var hf = 'bold 14px ' + REPORT_FONT;
+        rptText(ctx, head[0], c1, y + 11, hf, opt.headColor, 'left');
+        rptText(ctx, head[1], c2, y + 11, hf, opt.headColor, 'right');
+        rptText(ctx, head[2], c3, y + 11, hf, opt.headColor, 'right');
+        y += 40;
+        if (!opt.headBg) { ctx.strokeStyle = opt.ruleStrong || RG.text; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(W - M, y); ctx.stroke(); }
+        rows.forEach(function (r, i) {
+            if (opt.zebra && i % 2 === 0) { ctx.fillStyle = opt.zebra; rptRound(ctx, M, y + 3, W - 2 * M, rowH - 6, 10); ctx.fill(); }
+            var nameX = c1;
+            if (opt.rank) {
+                ctx.fillStyle = i < 3 ? RG.green : RG.mint2;
+                ctx.beginPath(); ctx.arc(c1 + 12, y + rowH / 2, 12, 0, Math.PI * 2); ctx.fill();
+                rptText(ctx, String(i + 1), c1 + 12, y + rowH / 2 - 9, 'bold 13px ' + REPORT_FONT, i < 3 ? '#fff' : RG.dark, 'center');
+                nameX = c1 + 34;
+            }
+            var ty = showBar ? y + 8 : y + rowH / 2 - 10;
+            rptText(ctx, r[0], nameX, ty, '600 16px ' + REPORT_FONT, RG.text, 'left', c2 - nameX - 130);
+            rptText(ctx, r[1], c2, ty, '15px ' + REPORT_FONT, RG.sub, 'right');
+            rptText(ctx, r[2], c3, ty, 'bold 16px ' + REPORT_FONT, RG.text, 'right');
+            if (showBar) {
+                var share = total > 0 ? rptNum(r[2]) / total : 0;
+                var bx = nameX, bw = c2 - nameX - 190, by = y + 34;
+                ctx.fillStyle = RG.mint2; rptRound(ctx, bx, by, bw, 7, 3.5); ctx.fill();
+                if (share > 0) { ctx.fillStyle = RG.green; rptRound(ctx, bx, by, Math.max(7, bw * share), 7, 3.5); ctx.fill(); }
+                rptText(ctx, (share * 100).toFixed(share >= 0.1 ? 0 : 1) + '%', bx + bw + 10, by - 5, 'bold 12px ' + REPORT_FONT, RG.dark, 'left');
+            }
+            y += rowH;
+            if (opt.rule) { ctx.strokeStyle = opt.rule; ctx.lineWidth = 1; if (opt.dotted && ctx.setLineDash) ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(W - M, y); ctx.stroke(); if (ctx.setLineDash) ctx.setLineDash([]); }
+        });
+        if (opt.totalRow && isProd) {
+            y += 8;
+            ctx.fillStyle = RG.mint; rptRound(ctx, M, y, W - 2 * M, 46, 12); ctx.fill();
+            rptText(ctx, 'รวมทั้งหมด', c1, y + 13, 'bold 16px ' + REPORT_FONT, RG.deep, 'left');
+            var wsum = 0; rows.forEach(function (r) { wsum += rptNum(r[1]); });
+            rptText(ctx, wsum.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' กก.', c2, y + 13, 'bold 15px ' + REPORT_FONT, RG.dark, 'right');
+            rptText(ctx, total.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), c3, y + 13, 'bold 17px ' + REPORT_FONT, RG.deep, 'right');
+            y += 46;
+        }
+        return y;
+    }
+
+    // แบบ 1: หัวเขียว + การ์ดตัวเลข + แถบสัดส่วน
+    function rptDrawCard(ctx, data, W) {
+        var M = 40, y = 0;
+        var g = ctx.createLinearGradient(0, 0, W, 190);
+        g.addColorStop(0, RG.green); g.addColorStop(1, RG.dark);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, 190);
+        ctx.fillStyle = 'rgba(255,255,255,0.07)';
+        ctx.beginPath(); ctx.arc(W - 70, 40, 120, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(W - 10, 170, 70, 0, Math.PI * 2); ctx.fill();
+        rptLogo(ctx, M, 38, 54, '#ffffff', RG.green);
+        rptText(ctx, 'หจก.รุ่งนภา รีไซเคิล', M + 70, 38, 'bold 26px ' + REPORT_FONT, '#ffffff', 'left');
+        rptText(ctx, data.title, M + 70, 74, '18px ' + REPORT_FONT, 'rgba(255,255,255,0.9)', 'left');
+        ctx.font = '600 15px ' + REPORT_FONT;
+        var pt = reportPeriodText(data.period), pw = ctx.measureText(pt).width + 32;
+        ctx.fillStyle = 'rgba(255,255,255,0.18)'; rptRound(ctx, M, 120, pw, 34, 17); ctx.fill();
+        rptText(ctx, pt, M + 16, 127, '600 15px ' + REPORT_FONT, '#ffffff', 'left');
+        y = 214;
+
+        // การ์ดตัวเลข: ยอดรวมเป็นการ์ดใหญ่ ที่เหลือเรียงเป็นการ์ดเล็ก
+        var hl = rptHeadline(data);
+        var rest = data.stats.filter(function (s) { return s[1] !== hl; });
+        var bigW = (W - 2 * M) * 0.5 - 8;
+        var smallH = 70, nSmall = Math.min(rest.length, 2);
+        var bigH = nSmall ? nSmall * smallH + (nSmall - 1) * 12 : 110;
+        ctx.save(); ctx.shadowColor = 'rgba(21,128,61,0.25)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+        ctx.fillStyle = RG.green; rptRound(ctx, M, y, bigW, bigH, 18); ctx.fill(); ctx.restore();
+        rptText(ctx, 'ยอดรับซื้อรวม', M + 22, y + 22, '15px ' + REPORT_FONT, 'rgba(255,255,255,0.88)', 'left');
+        rptText(ctx, hl, M + 22, y + bigH - 62, 'bold 34px ' + REPORT_FONT, '#ffffff', 'left', bigW - 40);
+        var sx = M + bigW + 16, sw = W - M - sx;
+        rest.slice(0, 2).forEach(function (s, i) {
+            var cy = y + i * (smallH + 12);
+            ctx.fillStyle = RG.mint; rptRound(ctx, sx, cy, sw, smallH, 16); ctx.fill();
+            rptText(ctx, s[0], sx + 20, cy + 12, '14px ' + REPORT_FONT, RG.sub, 'left', sw - 40);
+            rptText(ctx, s[1], sx + 20, cy + 34, 'bold 21px ' + REPORT_FONT, RG.deep, 'left', sw - 40);
+        });
+        y += bigH + 14;
+        rest.slice(2).forEach(function (s) {
+            ctx.fillStyle = RG.mint; rptRound(ctx, M, y, W - 2 * M, 46, 14); ctx.fill();
+            rptText(ctx, s[0], M + 20, y + 13, '15px ' + REPORT_FONT, RG.sub, 'left', 360);
+            rptText(ctx, s[1], W - M - 20, y + 12, 'bold 16px ' + REPORT_FONT, RG.deep, 'right');
+            y += 54;
+        });
+        y += 22;
+        if (data.tableRows.length) {
+            rptText(ctx, rptIsProductTable(data) ? 'แยกตามสินค้า' : 'รายละเอียด', M, y, 'bold 19px ' + REPORT_FONT, RG.text, 'left');
+            y += 36;
+            y = rptTable(ctx, data, W, M, y, { headBg: RG.mint2, headColor: RG.deep, zebra: RG.zebra, showBar: true, totalRow: true });
+        }
+        return rptFooter(ctx, W, y);
+    }
+
+    // แบบ 2: มินิมอล ขาวสะอาด ตัวเลขใหญ่ เส้นประบาง
+    function rptDrawMinimal(ctx, data, W) {
+        var M = 56, y = 56;
+        ctx.fillStyle = RG.green; ctx.fillRect(0, 0, W, 8);
+        rptText(ctx, 'หจก.รุ่งนภา รีไซเคิล', M, y, 'bold 16px ' + REPORT_FONT, RG.green, 'left');
+        rptText(ctx, reportPeriodText(data.period), W - M, y, '15px ' + REPORT_FONT, RG.sub, 'right');
+        y += 34;
+        rptText(ctx, data.title, M, y, 'bold 30px ' + REPORT_FONT, RG.text, 'left');
+        y += 62;
+        var hl = rptHeadline(data);
+        rptText(ctx, 'ยอดรับซื้อรวม', M, y, '15px ' + REPORT_FONT, RG.sub, 'left');
+        y += 24;
+        rptText(ctx, hl, M, y, 'bold 50px ' + REPORT_FONT, RG.green, 'left');
+        y += 84;
+        var rest = data.stats.filter(function (s) { return s[1] !== hl; });
+        if (rest.length) {
+            ctx.strokeStyle = RG.line; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(W - M, y); ctx.stroke();
+            y += 20;
+            var per = Math.min(rest.length, 3), colW = (W - 2 * M) / per;
+            rest.forEach(function (s, i) {
+                var cx = M + (i % per) * colW, cy = y + Math.floor(i / per) * 70;
+                if (i % per) { ctx.strokeStyle = RG.line; ctx.beginPath(); ctx.moveTo(cx, cy + 4); ctx.lineTo(cx, cy + 52); ctx.stroke(); }
+                rptText(ctx, s[0], cx + (i % per ? 20 : 0), cy + 4, '14px ' + REPORT_FONT, RG.sub, 'left', colW - 30);
+                rptText(ctx, s[1], cx + (i % per ? 20 : 0), cy + 26, 'bold 20px ' + REPORT_FONT, RG.text, 'left', colW - 30);
+            });
+            y += Math.ceil(rest.length / per) * 70 + 6;
+            ctx.strokeStyle = RG.line; ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(W - M, y); ctx.stroke();
+            y += 40;
+        }
+        if (data.tableRows.length) {
+            y = rptTable(ctx, data, W, M, y, { headColor: RG.sub, ruleStrong: RG.text, rule: '#cfd8d3', dotted: true, rank: rptIsProductTable(data), totalRow: true });
+        }
+        return rptFooter(ctx, W, y);
+    }
+
+    // แบบ 3: มีกราฟแท่งแนวนอน เห็นว่าสินค้าไหนยอดสูงสุดในพริบตา
+    function rptDrawChart(ctx, data, W) {
+        var M = 40, y = 0;
+        ctx.fillStyle = RG.mint; ctx.fillRect(0, 0, W, 126);
+        ctx.fillStyle = RG.green; ctx.fillRect(0, 122, W, 4);
+        rptLogo(ctx, M, 37, 48, RG.green, '#ffffff');
+        rptText(ctx, 'หจก.รุ่งนภา รีไซเคิล', M + 64, 34, 'bold 24px ' + REPORT_FONT, RG.deep, 'left');
+        rptText(ctx, data.title + '  ·  ' + reportPeriodText(data.period), M + 64, 66, '16px ' + REPORT_FONT, RG.dark, 'left', W - M * 2 - 70);
+        y = 152;
+        // แถบตัวเลขสรุป
+        var stats = data.stats.slice(0, 4), cw = (W - 2 * M - (stats.length - 1) * 12) / stats.length;
+        stats.forEach(function (s, i) {
+            var x = M + i * (cw + 12), hi = /ยอดรวม/.test(s[0]);
+            ctx.fillStyle = hi ? RG.green : '#ffffff'; rptRound(ctx, x, y, cw, 82, 16); ctx.fill();
+            if (!hi) { ctx.strokeStyle = RG.mint2; ctx.lineWidth = 2; rptRound(ctx, x, y, cw, 82, 16); ctx.stroke(); }
+            rptText(ctx, s[0], x + 16, y + 14, '13px ' + REPORT_FONT, hi ? 'rgba(255,255,255,0.88)' : RG.sub, 'left', cw - 32);
+            rptText(ctx, s[1], x + 16, y + 38, 'bold 21px ' + REPORT_FONT, hi ? '#ffffff' : RG.deep, 'left', cw - 32);
+        });
+        y += 82 + 16;
+        data.stats.slice(4).forEach(function (s) {
+            rptText(ctx, s[0] + ': ' + s[1], M, y, '14px ' + REPORT_FONT, RG.sub, 'left', W - 2 * M);
+            y += 24;
+        });
+        y += 18;
+        if (rptIsProductTable(data)) {
+            var top = data.tableRows.slice(0, 8), max = 0;
+            top.forEach(function (r) { max = Math.max(max, rptNum(r[2])); });
+            rptText(ctx, 'สินค้าที่รับซื้อมากที่สุด', M, y, 'bold 19px ' + REPORT_FONT, RG.text, 'left');
+            y += 38;
+            var labelW = 170, barX = M + labelW, barMax = W - M - barX - 110;
+            top.forEach(function (r, i) {
+                rptText(ctx, r[0], M, y + 6, '600 15px ' + REPORT_FONT, RG.text, 'left', labelW - 14);
+                var w = max > 0 ? Math.max(8, barMax * rptNum(r[2]) / max) : 8;
+                var g = ctx.createLinearGradient(barX, 0, barX + w, 0);
+                g.addColorStop(0, i === 0 ? RG.dark : '#4ade80'); g.addColorStop(1, i === 0 ? RG.green : '#86efac');
+                ctx.fillStyle = g; rptRound(ctx, barX, y, w, 30, 9); ctx.fill();
+                rptText(ctx, r[2], barX + w + 10, y + 5, 'bold 15px ' + REPORT_FONT, RG.deep, 'left');
+                y += 42;
+            });
+            y += 22;
+        }
+        if (data.tableRows.length) {
+            rptText(ctx, 'รายละเอียดทั้งหมด', M, y, 'bold 19px ' + REPORT_FONT, RG.text, 'left');
+            y += 36;
+            y = rptTable(ctx, data, W, M, y, { headBg: RG.green, headColor: '#ffffff', zebra: RG.zebra, totalRow: true });
+        }
+        return rptFooter(ctx, W, y);
+    }
+
+    var REPORT_STYLES = { card: rptDrawCard, minimal: rptDrawMinimal, chart: rptDrawChart };
+
+    // วาดรายงานลง canvas จริง: วัดความสูงก่อนด้วย canvas เล็ก แล้ววาดจริงทีเดียว
+    function drawReportCanvas(data, style) {
+        var fn = REPORT_STYLES[style] || rptDrawCard;
+        var W = 794;
+        var probe = document.createElement('canvas'); probe.width = 1; probe.height = 1;
+        var pctx = probe.getContext('2d'); pctx.textBaseline = 'top';
+        var H = Math.max(1123, Math.ceil(fn(pctx, data, W)));
+        // iOS จำกัดขนาด canvas ราว 16 ล้านพิกเซล ลดความคมลงเมื่อรายงานยาวมาก
+        var SCALE = Math.min(2, Math.sqrt(15e6 / (W * H)));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.floor(W * SCALE); canvas.height = Math.floor(H * SCALE);
+        var ctx = canvas.getContext('2d');
+        ctx.scale(SCALE, SCALE);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+        ctx.textBaseline = 'top';
+        fn(ctx, data, W);
+        return { canvas: canvas, W: W, H: H };
+    }
+
     async function buildReportPdf(data) {
         await loadJsPdf();
         if (!window.jspdf || !window.jspdf.jsPDF) {
@@ -2583,86 +2861,9 @@
                 + 'กรุณาใช้ปุ่ม "ส่งข้อความไป LINE" แทน ซึ่งใช้งานได้ทุกอุปกรณ์');
         }
         try { await document.fonts.ready; } catch (e) {}
-
-        const SCALE = 2;               // วาดใหญ่ 2 เท่าแล้วย่อ ทำให้ตัวอักษรใน PDF คมชัด
-        const W = 794;                 // ความกว้าง A4 ที่ 96dpi
-        const M = 40;                  // ระยะขอบ
-        const rowH = 26;
-        const headerH = 150;
-        const H = Math.max(1123, headerH + (data.stats.length * 24) + ((data.tableRows.length + 3) * rowH) + 120);
-
-        const canvas = document.createElement('canvas');
-        canvas.width = W * SCALE;
-        canvas.height = H * SCALE;
-        const ctx = canvas.getContext('2d');
-        ctx.scale(SCALE, SCALE);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, W, H);
-        ctx.textBaseline = 'top';
-
-        let y = M;
-        ctx.fillStyle = '#000000';
-        ctx.font = "bold 26px 'Prompt', sans-serif";
-        ctx.fillText('หจก.รุ่งนภา รีไซเคิล', M, y); y += 34;
-
-        ctx.font = "bold 21px 'Prompt', sans-serif";
-        ctx.fillText(data.title, M, y); y += 28;
-
-        ctx.font = "15px 'Prompt', sans-serif";
-        ctx.fillStyle = '#555555';
-        ctx.fillText('ช่วงเวลา: ' + data.period, M, y); y += 22;
-        ctx.fillText('ออกรายงาน: ' + new Date().toLocaleString('th-TH'), M, y); y += 30;
-
-        ctx.strokeStyle = '#cccccc';
-        ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(W - M, y); ctx.stroke(); y += 20;
-
-        // สรุปตัวเลขสำคัญ
-        ctx.fillStyle = '#000000';
-        ctx.font = "bold 17px 'Prompt', sans-serif";
-        data.stats.forEach(([k, v]) => {
-            ctx.font = "15px 'Prompt', sans-serif";
-            ctx.fillStyle = '#555555';
-            ctx.fillText(k, M, y);
-            ctx.font = "bold 15px 'Prompt', sans-serif";
-            ctx.fillStyle = '#000000';
-            const tw = ctx.measureText(v).width;
-            ctx.fillText(v, W - M - tw, y);
-            y += 24;
-        });
-        y += 10;
-        ctx.strokeStyle = '#cccccc';
-        ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(W - M, y); ctx.stroke(); y += 18;
-
-        // ตารางรายละเอียด
-        if (data.tableRows.length) {
-            const colX = [M, M + 330, W - M];
-            ctx.font = "bold 15px 'Prompt', sans-serif";
-            ctx.fillStyle = '#555555';
-            ctx.fillText(data.tableHead[0], colX[0], y);
-            ctx.fillText(data.tableHead[1], colX[1], y);
-            const h2w = ctx.measureText(data.tableHead[2]).width;
-            ctx.fillText(data.tableHead[2], colX[2] - h2w, y);
-            y += 22;
-            ctx.strokeStyle = '#eeeeee';
-            ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(W - M, y); ctx.stroke(); y += 8;
-
-            ctx.font = "15px 'Prompt', sans-serif";
-            data.tableRows.forEach((row, idx) => {
-                if (idx % 2 === 1) {
-                    ctx.fillStyle = '#fafafa';
-                    ctx.fillRect(M - 6, y - 4, W - M * 2 + 12, rowH);
-                }
-                ctx.fillStyle = '#000000';
-                ctx.fillText(String(row[0]).substring(0, 32), colX[0], y);
-                ctx.fillStyle = '#555555';
-                ctx.fillText(String(row[1]), colX[1], y);
-                ctx.fillStyle = '#000000';
-                const vw = ctx.measureText(String(row[2])).width;
-                ctx.fillText(String(row[2]), colX[2] - vw, y);
-                y += rowH;
-            });
-        }
-
+        // แบบรายงานที่เลือก: R2 มินิมอล
+        const r = drawReportCanvas(data, 'minimal');
+        const W = r.W, H = r.H, canvas = r.canvas;
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({ unit: 'px', format: [W, H], orientation: 'portrait' });
         pdf.addImage(canvas.toDataURL('image/jpeg', 0.85), 'JPEG', 0, 0, W, H);
