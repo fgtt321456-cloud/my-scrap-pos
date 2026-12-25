@@ -334,7 +334,7 @@
 <div class="app-container">
     <div class="top-bar">
         <div class="brand"><svg class="ic" aria-hidden="true"><use href="#i-recycle"/></svg>หจก.รุ่งนภา รีไซเคิล</div>
-        <div class="cash-badge"><svg class="ic" aria-hidden="true"><use href="#i-banknote"/></svg>เก๊ะ: <span id="cashInDrawer">0.00</span> ฿</div>
+        <div class="cash-badge" id="drawerBadge"><svg class="ic" aria-hidden="true"><use href="#i-banknote"/></svg>เก๊ะ: <span id="drawerOnText"><span id="cashInDrawer">0.00</span> ฿</span><span id="drawerOffText" style="display:none;">ปิด</span></div>
         <div class="cash-badge" id="staffBadge" style="background:#f0f0f5; color:#3a3a3c; cursor:pointer;" onclick="promptStaffName()"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span id="staffNameText">ยังไม่ระบุ</span></div>
         <div class="cash-badge" id="printerBadge" style="background:#f0f0f5; color:#8e8e93; cursor:pointer;" onclick="connectPrinterPersistent()"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg><span id="printerStatusText">ยังไม่เชื่อม</span></div>
         <div class="nav-actions">
@@ -439,6 +439,7 @@
         <div class="panel-title">
             <span><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>สรุปรายงาน & ตั้งค่างบเก๊ะ (เฉพาะผู้จัดการ)</span>
             <div class="flexgap6" style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn-tab" id="btnDrawerMode" onclick="toggleDrawerMode()"><svg class="ic" aria-hidden="true"><use href="#i-banknote"/></svg><span id="btnDrawerModeText">โหมดเก๊ะ: เปิด</span></button>
                 <button class="btn-tab" style="background:var(--apple-green); color:#fff;" onclick="openCloseoutModal()"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>ปิดยอดประจำวัน</button>
                 <button class="btn-tab" onclick="openDenomModal()"><svg class="ic" aria-hidden="true"><use href="#i-calculator"/></svg>นับเงินตั้งแก๊ะ</button>
                 <button class="btn-tab" onclick="exportBackup()"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>สำรองข้อมูล</button>
@@ -810,6 +811,70 @@
         window.posConfig = cfg;
         const cash = parseFloat(cfg.currentCash) || 0;
         document.getElementById('cashInDrawer').innerText = cash.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        renderDrawerMode();
+    }
+
+    // ---------- สวิตช์โหมดเก๊ะ ----------
+    // เปิด (ค่าเริ่มต้น เหมือนเดิม) = จ่ายซื้อแล้วหักเงินในเก๊ะ
+    // ปิด = บันทึกบิลว่าซื้ออะไรไปเท่าไรตามปกติ (รายงาน/ใบเสร็จ/คลังเหมือนเดิม) แต่ไม่หักเงินในเก๊ะ
+    // ค่าเก็บใน drawerConfig.drawerMode (ไม่มีค่า = เปิด) จึงใช้กับข้อมูลเดิมและไฟล์สำรองได้เลย
+    function isDrawerMode() {
+        return (window.posConfig || {}).drawerMode !== false;
+    }
+
+    // บิลนี้จ่ายจากเก๊ะไหม (บิลเก่าก่อนมีสวิตช์ไม่มีค่า noDrawer = จ่ายจากเก๊ะ)
+    function billUsedDrawer(r) {
+        return !(r && r.noDrawer === true);
+    }
+
+    function renderDrawerMode() {
+        const on = isDrawerMode();
+        const onText = document.getElementById('drawerOnText');
+        const offText = document.getElementById('drawerOffText');
+        const badge = document.getElementById('drawerBadge');
+        if (onText) onText.style.display = on ? '' : 'none';
+        if (offText) offText.style.display = on ? 'none' : '';
+        if (badge) {
+            badge.style.background = on ? '' : '#f0f0f5';
+            badge.style.color = on ? '' : '#8e8e93';
+        }
+        const btnText = document.getElementById('btnDrawerModeText');
+        const btn = document.getElementById('btnDrawerMode');
+        if (btnText) btnText.innerText = on ? 'โหมดเก๊ะ: เปิด' : 'โหมดเก๊ะ: ปิด';
+        if (btn) {
+            btn.style.background = on ? 'var(--apple-blue)' : '#8e8e93';
+            btn.style.color = '#fff';
+        }
+    }
+
+    function toggleDrawerMode() {
+        const cfg = window.posConfig || {};
+        const turningOn = !isDrawerMode();
+        const money = n => (parseFloat(n) || 0).toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        const ok = turningOn
+            ? confirm('เปิดโหมดเก๊ะ?\n\nบิลต่อจากนี้จะหักเงินในเก๊ะเหมือนเดิม\n'
+                + 'ยอดเงินในเก๊ะในระบบตอนนี้: ' + money(cfg.currentCash) + ' บาท\n'
+                + '(ถ้าไม่ตรงกับเงินจริง ให้กด "นับเงินตั้งแก๊ะ" หรือปรับยอดใน "ตั้งค่าอื่นๆ")')
+            : confirm('ปิดโหมดเก๊ะ?\n\nบิลต่อจากนี้จะบันทึกว่าซื้ออะไรไปเท่าไรตามปกติ\n'
+                + 'แต่จะไม่หักเงินในเก๊ะ และไม่เตือนเงินในเก๊ะใกล้หมด');
+        if (!ok) return;
+
+        cfg.drawerMode = turningOn;
+        window.posConfig = cfg;
+        if (!safeSetItem(STORAGE_KEYS.drawerConfig, JSON.stringify(cfg))) {
+            cfg.drawerMode = !turningOn; // บันทึกไม่ได้ ให้กลับเป็นค่าเดิม
+            renderDrawerMode();
+            return;
+        }
+        renderDrawerMode();
+
+        if (cfg.webhookUrl) {
+            const who = getStaffName() || '(ไม่ระบุ)';
+            sendLineNotification(cfg.webhookUrl,
+                (turningOn ? 'เปิดโหมดเก๊ะ (บิลต่อจากนี้หักเงินในเก๊ะ)' : 'ปิดโหมดเก๊ะ (บิลต่อจากนี้บันทึกอย่างเดียว ไม่หักเงินในเก๊ะ)')
+                + `\nยอดเงินในเก๊ะในระบบ: ${money(cfg.currentCash)} บาท\nโดย: ${who}\nเวลา ${new Date().toLocaleString('th-TH')}`);
+        }
+        alert(turningOn ? 'เปิดโหมดเก๊ะแล้ว' : 'ปิดโหมดเก๊ะแล้ว บิลต่อจากนี้บันทึกอย่างเดียว ไม่หักเงินในเก๊ะ');
     }
 
     function loadSalesHistory() {
@@ -1790,10 +1855,14 @@
         const total = roundMoney(cart.reduce((s, i) => s + roundMoney(i.subtotal), 0));
         const config = window.posConfig || {};
         let currentCash = parseFloat(config.currentCash) || 0;
+        const useDrawer = isDrawerMode(); // อ่านค่าครั้งเดียว ให้ทั้งบิลใช้ค่าเดียวกัน
 
-        if (confirm(`ยืนยันการจ่ายเงินรับซื้อ เป็นจำนวนเงิน ${total.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2})} บาท?`)) {
+        const confirmMsg = useDrawer
+            ? `ยืนยันการจ่ายเงินรับซื้อ เป็นจำนวนเงิน ${total.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2})} บาท?`
+            : `ยืนยันบันทึกการรับซื้อ เป็นจำนวนเงิน ${total.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2})} บาท?\n\n(โหมดเก๊ะปิด: บันทึกอย่างเดียว ไม่หักเงินในเก๊ะ)`;
+        if (confirm(confirmMsg)) {
             const printItems = [...cart];
-            currentCash = roundMoney(currentCash - total);
+            if (useDrawer) currentCash = roundMoney(currentCash - total);
 
             const now = new Date();
             const today = getLocalDateString(now);
@@ -1806,21 +1875,25 @@
             // ถ้าพื้นที่เก็บข้อมูลเต็มจนบันทึกบิลไม่ได้ ต้องหยุดทั้งหมด: ไม่หักเงิน ไม่พิมพ์ ไม่ล้างตะกร้า
             // (เดิมหักเงินก่อน ถ้าบันทึกบิลพลาด เงินจะหายจากบัญชีโดยไม่มีบิลรองรับ)
             const salesRecords = loadSalesHistory();
-            salesRecords.push({
+            const newRecord = {
                 ticketNo, timestamp: now.getTime(), date: today, month: month, total, items: printItems,
                 sellerName: sellerName, staffName: staffName, voided: false
-            });
+            };
+            if (!useDrawer) newRecord.noDrawer = true; // บิลบันทึกอย่างเดียว ไม่ได้จ่ายจากเก๊ะ
+            salesRecords.push(newRecord);
             if (!saveSalesHistory(salesRecords)) {
-                alert('บิลนี้ยังไม่ถูกบันทึก และยังไม่ได้หักเงินในเก๊ะ\n\n'
+                alert((useDrawer ? 'บิลนี้ยังไม่ถูกบันทึก และยังไม่ได้หักเงินในเก๊ะ\n\n' : 'บิลนี้ยังไม่ถูกบันทึก\n\n')
                     + 'ห้ามจ่ายเงินลูกค้าจนกว่าจะแก้ปัญหาพื้นที่เก็บข้อมูลได้\n'
                     + 'รายการในตะกร้ายังอยู่ครบ กดจ่ายเงินใหม่ได้หลังแก้ไขแล้ว');
                 return;
             }
             stockApplyItems(printItems, +1); // รับซื้อเข้าคลัง
 
-            window.posConfig.currentCash = currentCash;
-            safeSetItem(STORAGE_KEYS.drawerConfig, JSON.stringify(window.posConfig));
-            document.getElementById('cashInDrawer').innerText = currentCash.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            if (useDrawer) {
+                window.posConfig.currentCash = currentCash;
+                safeSetItem(STORAGE_KEYS.drawerConfig, JSON.stringify(window.posConfig));
+                document.getElementById('cashInDrawer').innerText = currentCash.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            }
             purgeOldSales();
             checkStorageUsage();
 
@@ -1833,6 +1906,7 @@
             let whoLine = '';
             if (sellerName) whoLine += `\nผู้ขาย: ${sellerName}`;
             if (staffName) whoLine += `\nพนักงาน: ${staffName}`;
+            if (!useDrawer) whoLine += `\n(บันทึกอย่างเดียว ไม่หักเงินในเก๊ะ)`;
 
             let alerts = [];
             if (config.notifyEverySale) {
@@ -1841,7 +1915,7 @@
             if (total >= (parseFloat(config.largeBillThreshold) || 10000)) {
                 alerts.push(`แจ้งเตือนบิลจ่ายใหญ่! #${ticketNo}\n━━━━━━━━━━━━━━\n${itemSummary}\n━━━━━━━━━━━━━━\nยอดจ่ายรับซื้อ: ${total.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2})} บาท${whoLine}`);
             }
-            if (currentCash <= (parseFloat(config.lowCashThreshold) || 5000)) {
+            if (useDrawer && currentCash <= (parseFloat(config.lowCashThreshold) || 5000)) {
                 alerts.push(`เตือนเงินสดในลิ้นชักใกล้หมด!\nเงินคงเหลือในเก๊ะ: ${currentCash.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2})} บาท`);
             }
 
@@ -2186,6 +2260,8 @@
             const isDaily = type === 'daily';
             const scoped = isDaily ? records.filter(r => r.date === today) : records.filter(r => r.month === month);
             const sum = scoped.reduce((s, r) => s + (r.total || 0), 0);
+            const recordOnly = scoped.filter(r => !billUsedDrawer(r));
+            const recordOnlySum = recordOnly.reduce((s, r) => s + (r.total || 0), 0);
 
             // สรุปแยกตามสินค้าภายในช่วงเวลานั้น เพื่อให้เห็นว่าซื้ออะไรไปเท่าไหร่
             const prod = {};
@@ -2206,7 +2282,10 @@
                     ['จำนวนบิล', scoped.length + ' บิล'],
                     ['ยอดรวมทั้งหมด', money(sum) + ' บาท'],
                     ['เฉลี่ยต่อบิล', (scoped.length ? money(sum / scoped.length) : '0.00') + ' บาท']
-                ],
+                ].concat(recordOnly.length ? [
+                    ['จ่ายจากเก๊ะ', (scoped.length - recordOnly.length) + ' บิล · ' + money(sum - recordOnlySum) + ' บาท'],
+                    ['บันทึกอย่างเดียว ไม่ผ่านเก๊ะ', recordOnly.length + ' บิล · ' + money(recordOnlySum) + ' บาท']
+                ] : []),
                 tableHead: ['สินค้า', 'น้ำหนักรวม', 'ยอดเงิน'],
                 tableRows: prodRows,
                 accent: isDaily ? 'var(--apple-green)' : 'var(--apple-blue)'
@@ -2693,16 +2772,20 @@
         // จึงบวกเข้าเก๊ะเฉพาะเมื่อพนักงานยืนยันว่ามีเงินสดคืนเข้าเก๊ะตอนนี้จริงๆ
         const lastCloseoutTs = getLastCloseoutTimestamp(today);
         const settled = rec.date !== today || (lastCloseoutTs > (rec.timestamp || 0));
+        // 🛡️ บิลที่บันทึกตอนปิดโหมดเก๊ะไม่เคยหักเงินในเก๊ะ จึงไม่คืนเงินเข้าเก๊ะเมื่อยกเลิก
+        // (บิลที่จ่ายจากเก๊ะยังคืนเงินตามเดิม ไม่ว่าตอนนี้จะเปิดหรือปิดโหมดเก๊ะ)
+        const drawerTouch = billUsedDrawer(rec);
+        const noDrawerNote = 'บิลนี้บันทึกตอนปิดโหมดเก๊ะ จึงไม่คืนเงินเข้าเก๊ะ\n';
 
         if (!confirm(`ยกเลิกบิลเลขที่ ${ticketNo}?\n\nยอดเงิน: ${money(rec.total)} บาท\n`
-            + (settled ? 'บิลนี้ปิดยอดไปแล้ว ระบบจะถามต่อว่ามีเงินสดคืนเข้าเก๊ะหรือไม่\n' : `เงิน ${money(rec.total)} บาท จะถูกคืนเข้าเก๊ะ\n`)
+            + (!drawerTouch ? noDrawerNote : (settled ? 'บิลนี้ปิดยอดไปแล้ว ระบบจะถามต่อว่ามีเงินสดคืนเข้าเก๊ะหรือไม่\n' : `เงิน ${money(rec.total)} บาท จะถูกคืนเข้าเก๊ะ\n`))
             + `\nบิลจะไม่ถูกลบ แต่จะถูกทำเครื่องหมายว่ายกเลิก`)) return;
 
         const reason = prompt('เหตุผลที่ยกเลิก (เช่น ชั่งผิด, กดซ้ำ, ลูกค้าเปลี่ยนใจ):', '');
         if (reason === null) return; // กดยกเลิกตอนถามเหตุผล = ไม่ยกเลิกบิล
 
-        let returnCash = true;
-        if (settled) {
+        let returnCash = drawerTouch;
+        if (drawerTouch && settled) {
             returnCash = confirm(`บิล ${ticketNo} (${rec.date}) ปิดยอดไปแล้ว\n\n`
                 + `มีเงินสด ${money(rec.total)} บาท คืนเข้าเก๊ะตอนนี้จริงหรือไม่?\n\n`
                 + `• ตกลง = มีเงินคืนเข้าเก๊ะ (บวกเงินในเก๊ะ ${money(rec.total)} บาท)\n`
@@ -2728,7 +2811,8 @@
             document.getElementById('cashInDrawer').innerText = cfg.currentCash.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
         }
 
-        const cashLine = returnCash ? `คืนเงิน ${money(rec.total)} บาท เข้าเก๊ะ` : 'ไม่มีเงินคืนเข้าเก๊ะ (เงินในเก๊ะไม่เปลี่ยน)';
+        const cashLine = returnCash ? `คืนเงิน ${money(rec.total)} บาท เข้าเก๊ะ`
+            : (!billUsedDrawer(rec) ? 'บิลบันทึกอย่างเดียว ไม่ผ่านเก๊ะ (เงินในเก๊ะไม่เปลี่ยน)' : 'ไม่มีเงินคืนเข้าเก๊ะ (เงินในเก๊ะไม่เปลี่ยน)');
 
         // แจ้งเตือนเข้า LINE เพราะการยกเลิกบิลเป็นเรื่องที่เจ้าของร้านควรรู้ทันที
         if (cfg.webhookUrl) {
@@ -2786,14 +2870,14 @@
             card.innerHTML = `
                 <div class="flexgap8" style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
                     <div style="flex:1;">
-                        <div style="font-weight:700; font-size:15px;">${escapeHtml(r.ticketNo || '-')} ${r.voided ? '<span style="color:var(--apple-red); font-size:12px;">· ยกเลิกแล้ว</span>' : ''}</div>
+                        <div style="font-weight:700; font-size:15px;">${escapeHtml(r.ticketNo || '-')} ${r.voided ? '<span style="color:var(--apple-red); font-size:12px;">· ยกเลิกแล้ว</span>' : ''}${!billUsedDrawer(r) ? ' <span style="color:var(--apple-subtext); font-size:12px;">· ไม่ผ่านเก๊ะ</span>' : ''}</div>
                         <div style="font-size:12px; color:var(--apple-subtext);">${new Date(r.timestamp || 0).toLocaleString('th-TH')}</div>
                     </div>
                     <div style="font-weight:800; font-size:17px; color:${r.voided ? 'var(--apple-subtext)' : 'var(--apple-blue)'};${r.voided ? ' text-decoration:line-through;' : ''}">${money(r.total || 0)} ฿</div>
                 </div>
                 <div style="font-size:13px; margin-top:8px; line-height:1.6;">${itemsText}</div>
                 ${(r.sellerName || r.staffName) ? `<div style="font-size:12px; color:var(--apple-subtext); margin-top:6px;">${r.sellerName ? ic('user') + 'ผู้ขาย: ' + escapeHtml(r.sellerName) : ''}${(r.sellerName && r.staffName) ? ' · ' : ''}${r.staffName ? 'พนักงาน: ' + escapeHtml(r.staffName) : ''}</div>` : ''}
-                ${r.voided ? `<div style="font-size:12px; color:var(--apple-red); margin-top:6px;">${ic('ban')}ยกเลิกเมื่อ ${new Date(r.voidedAt).toLocaleString('th-TH')} · เหตุผล: ${escapeHtml(r.voidReason || '-')} · โดย ${escapeHtml(r.voidedBy || '-')}${r.cashReturned === 0 ? ' · ไม่มีเงินคืนเข้าเก๊ะ' : ''}</div>` : ''}
+                ${r.voided ? `<div style="font-size:12px; color:var(--apple-red); margin-top:6px;">${ic('ban')}ยกเลิกเมื่อ ${new Date(r.voidedAt).toLocaleString('th-TH')} · เหตุผล: ${escapeHtml(r.voidReason || '-')} · โดย ${escapeHtml(r.voidedBy || '-')}${(r.cashReturned === 0 && billUsedDrawer(r)) ? ' · ไม่มีเงินคืนเข้าเก๊ะ' : ''}</div>` : ''}
             `;
 
             const btnRow = document.createElement('div');
@@ -2845,7 +2929,10 @@
         const today = getLocalDateString();
         const all = purgeOldSales();
         const records = all.filter(r => r.date === today);
-        const active = records.filter(r => !r.voided);
+        const activeAll = records.filter(r => !r.voided);
+        const active = activeAll.filter(billUsedDrawer);                       // จ่ายจากเก๊ะ
+        const recordOnly = activeAll.filter(r => !billUsedDrawer(r));          // บันทึกอย่างเดียว
+        const sumRecordOnly = recordOnly.reduce((s, r) => s + (r.total || 0), 0);
         const voided = records.filter(r => r.voided);
         const sumActive = active.reduce((s, r) => s + (r.total || 0), 0);
         const sumVoided = voided.reduce((s, r) => s + (r.total || 0), 0);
@@ -2858,7 +2945,9 @@
         document.getElementById('closeoutSummary').innerHTML = `
             <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span style="color:var(--apple-subtext);">วันที่</span><b>${today}</b></div>
             <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span style="color:var(--apple-subtext);">เงินตั้งต้นในเก๊ะ</span><b>${money(opening)} ฿</b></div>
-            <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span style="color:var(--apple-subtext);">จ่ายซื้อวันนี้ (${active.length} บิล)</span><b style="color:var(--apple-red);">−${money(sumActive)} ฿</b></div>
+            ${!isDrawerMode() ? `<div style="background:#fff8e5; color:#8a6d1f; border-radius:10px; padding:8px 10px; margin-bottom:8px; font-size:13px;">${ic('alert')}ตอนนี้ปิดโหมดเก๊ะอยู่ บิลใหม่ไม่หักเงินในเก๊ะ</div>` : ''}
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span style="color:var(--apple-subtext);">จ่ายซื้อจากเก๊ะวันนี้ (${active.length} บิล)</span><b style="color:var(--apple-red);">−${money(sumActive)} ฿</b></div>
+            ${recordOnly.length ? `<div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span style="color:var(--apple-subtext);">บันทึกอย่างเดียว ไม่ผ่านเก๊ะ (${recordOnly.length} บิล)</span><b>${money(sumRecordOnly)} ฿</b></div>` : ''}
             ${voided.length ? `<div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span style="color:var(--apple-subtext);">บิลที่ยกเลิก (${voided.length} บิล)</span><b>${money(sumVoided)} ฿</b></div>` : ''}
             ${oldRefunds.count ? `<div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span style="color:var(--apple-subtext);">เงินคืนจากบิลวันก่อนที่ยกเลิก (${oldRefunds.count} บิล)</span><b style="color:var(--apple-green);">+${money(oldRefunds.sum)} ฿</b></div>` : ''}
             <div style="border-top:1px solid #ddd; margin:8px 0;"></div>
@@ -2905,8 +2994,11 @@
 
         const today = getLocalDateString();
         const all = purgeOldSales();
-        const records = all.filter(r => r.date === today && !r.voided);
+        const activeAll = all.filter(r => r.date === today && !r.voided);
+        const records = activeAll.filter(billUsedDrawer);          // จ่ายจากเก๊ะ
+        const recordOnly = activeAll.filter(r => !billUsedDrawer(r)); // บันทึกอย่างเดียว
         const sumActive = records.reduce((s, r) => s + (r.total || 0), 0);
+        const sumRecordOnly = roundMoney(recordOnly.reduce((s, r) => s + (r.total || 0), 0));
         const oldRefunds = getOldBillRefundsToday(all, today);
         const cfg = window.posConfig || {};
         const expected = computeExpectedCash();
@@ -2920,6 +3012,8 @@
             date: today, timestamp: Date.now(),
             openingFloat: parseFloat(cfg.openingFloat) || 0,
             totalPurchased: sumActive, billCount: records.length,
+            recordOnlyTotal: sumRecordOnly, recordOnlyCount: recordOnly.length,
+            drawerMode: isDrawerMode(),
             oldBillRefunds: oldRefunds.sum, oldBillRefundCount: oldRefunds.count,
             expectedCash: expected, countedCash: counted, difference: diff,
             staffName: getStaffName() || '(ไม่ระบุ)'
@@ -2942,7 +3036,8 @@
 
             const msg = `ปิดยอดประจำวัน ${today}\n━━━━━━━━━━━━━━\n`
                 + `เงินตั้งต้น: ${money(parseFloat(cfg.openingFloat) || 0)} บาท\n`
-                + `จ่ายซื้อ: ${money(sumActive)} บาท (${records.length} บิล)\n`
+                + `จ่ายซื้อจากเก๊ะ: ${money(sumActive)} บาท (${records.length} บิล)\n`
+                + (recordOnly.length ? `บันทึกอย่างเดียว ไม่ผ่านเก๊ะ: ${money(sumRecordOnly)} บาท (${recordOnly.length} บิล)\n` : '')
                 + (oldRefunds.count ? `เงินคืนจากบิลวันก่อนที่ยกเลิก: +${money(oldRefunds.sum)} บาท (${oldRefunds.count} บิล)\n` : '')
                 + `━━━━━━━━━━━━━━\n`
                 + `ระบบคำนวณ: ${money(expected)} บาท\n`
