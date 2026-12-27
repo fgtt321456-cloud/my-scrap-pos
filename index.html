@@ -300,6 +300,14 @@
         .numpad-open-btn:active { background: #d6f2e0; }
         .grand-box { background: var(--mint) !important; border-color: #c9ecd6 !important; }
         #mobilePayBar { display: none; }
+        /* ป๊อปอัพใบรับบน iPad/จอใหญ่: กว้างและตัวใหญ่ขึ้นให้สมดุลกับจอ */
+        @media (min-width: 761px) and (min-height: 560px) {
+            #receiptPopup .rp-card { max-width: 440px; padding: 20px 22px 18px; }
+            #receiptPopup .rp-title { font-size: 28px; }
+            #receiptPopup .rp-paper { font-size: 15px; padding: 20px 12px 24px; }
+            #receiptPopup .rp-note { font-size: 15px; margin-top: 12px; }
+            #receiptPopup .rp-btns button { padding: 15px 24px; font-size: 17px; }
+        }
         /* ยอดรวม + ปุ่มจ่ายเงิน ติดขอบล่างจอบน iPad/จอใหญ่ ไม่ต้องเลื่อนหา */
         @media (min-width: 761px) {
             .pay-dock { position: -webkit-sticky; position: sticky; bottom: 0; z-index: 5; background: #fff;
@@ -309,9 +317,22 @@
         /* iPad โหมดเว้นแถบจอเสีย: กล่องสินค้าสูงพอดีจอ เลื่อนดูในกล่องได้ และมีขอบจางบอกว่ายังมีสินค้าต่อ */
         .avoid-band .product-grid {
             max-height: calc(100vh - 250px); padding-bottom: 14px;
-            -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
-            mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
         }
+        /* ---------- ลื่นขึ้น: ตัดงานหนักที่ทำให้กระตุกบน iPhone/iPad ---------- */
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+        /* แตะแล้วตอบทันที ไม่รอเช็กแตะสองครั้งเพื่อซูม */
+        button, a, input, select, textarea, label, .prod-card, .btn-tab, .cash-badge, .numpad-key, .numpad-open-btn { touch-action: manipulation; }
+        .prod-card, .btn, .btn-tab, .cash-badge { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        /* เบลอพื้นหลังทั้งจอตอนเปิดป๊อปอัพหนักมากบน iPad ใช้พื้นหลังทึบแทน */
+        .modal { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(15, 23, 20, 0.45) !important; }
+        .top-bar { backdrop-filter: none; -webkit-backdrop-filter: none; background: #fff; }
+        /* ขยับเฉพาะสิ่งที่จำเป็น ไม่ใช้ transition: all */
+        .btn-tab { transition: background-color 0.15s, color 0.15s; }
+        .prod-card { transition: transform 0.12s ease, border-color 0.12s ease; }
+        /* กล่องที่เลื่อนในตัว ไม่ลากทั้งหน้าไปด้วย และให้เบราว์เซอร์วาดแยกส่วน */
+        .product-grid { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        .prod-img { -webkit-user-drag: none; }
+        .rp-paper.rp-anim { will-change: transform; }
         /* กันเนื้อหาดันความกว้างเกินจอ: ให้คอลัมน์หดได้ ชื่อยาวตัดด้วย ... */
         .pos-layout > * { min-width: 0; }
         .input-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -766,7 +787,7 @@
         </div>
         <div class="print-option-box" style="margin-top:0; margin-bottom:8px;">
             <input type="checkbox" id="cfgTightLines" checked>
-            <label for="cfgTightLines"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg>บีบบรรทัดให้ชิด (ประหยัดกระดาษ ~20%)</label>
+            <label for="cfgTightLines"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg>บีบบรรทัดให้ชิด (ประหยัดกระดาษ ถ้าปิดจะเว้นบรรทัดกว้าง อ่านง่ายขึ้น)</label>
         </div>
         <div class="print-option-box" style="margin-top:0; margin-bottom:8px;">
             <input type="checkbox" id="cfgAutoAdd" checked>
@@ -1932,7 +1953,7 @@
             card.className = 'prod-card';
             card.dataset.id = p.id;
             card.innerHTML = `
-                <img src="${escapeHtml(p.img)}" class="prod-img" onerror="this.onerror=null;this.src='data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%2270%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23e5e5ea%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2210%22 fill=%22%238e8e93%22%3ERecycle%3C/text%3E%3C/svg%3E';">
+                <img src="${escapeHtml(p.img)}" class="prod-img" decoding="async" draggable="false" onerror="this.onerror=null;this.src='data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%2270%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23e5e5ea%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2210%22 fill=%22%238e8e93%22%3ERecycle%3C/text%3E%3C/svg%3E';">
                 <div class="prod-name">${escapeHtml(p.name)}</div>
                 <div class="prod-price">${price.toFixed(2)} ฿</div>
             `;
@@ -2434,6 +2455,9 @@
         return new Uint8Array(bytes);
     }
 
+    // เ + เ ที่พิมพ์ติดกัน ให้เป็น แ (หน้าตาเหมือนกันบนจอ แต่เครื่องพิมพ์พิมพ์แยกเป็นสองตัว)
+    function fixThaiTyping(s) { return String(s == null ? '' : s).replace(/\u0E40\u0E40/g, '\u0E41'); }
+
     function buildReceiptText(items, total, ticketNo, extra) {
         const cfg = window.posConfig || {};
         // ⚠️ สำคัญ: ต้องใช้ฟอนต์ A (12x24) เท่านั้น
@@ -2446,8 +2470,9 @@
         let t = "";
         t += "\x1B\x40"; // ESC @ รีเซ็ตเครื่องพิมพ์เท่านั้น — ไม่สั่งเปลี่ยน code page/Kanji
         t += "\x1B\x4D\x00"; // ESC M 0 : ใช้ฟอนต์ A เสมอ (รองรับสระ/วรรณยุกต์ไทยถูกต้อง)
-        // ESC 3 n : ตั้งระยะห่างบรรทัดเป็น n จุด (ค่าปกติคือ 30-34) ลดเหลือ 26 ประหยัดกระดาษราว 20%
-        if (tightLines) t += "\x1B\x33\x1A";
+        // ESC 3 n : ตั้งระยะห่างบรรทัดเป็น n จุด ฟอนต์ A สูง 24 จุด ภาษาไทยมีสระบน/วรรณยุกต์ต้องเว้นเพิ่ม
+        // แบบชิด 34 จุด (เดิม 26 จุด สระบนชนบรรทัดบน อ่านยาก) แบบปกติ 40 จุด อ่านง่ายสุด
+        t += tightLines ? "\x1B\x33\x22" : "\x1B\x33\x28";
 
         // หัวกระดาษย่อให้เหลือแค่ชื่อเอกสาร + เลขที่ตั๋ว ประหยัดกระดาษกว่าหัวกระดาษเดิมที่มีชื่อร้าน 3 บรรทัด
         t += "\x1B\x61\x01"; // จัดกึ่งกลาง
@@ -2470,7 +2495,7 @@
         t += "-".repeat(LINE_WIDTH) + "\n";
 
         items.forEach(i => {
-            t += i.name + "\n";
+            t += fixThaiTyping(i.name) + "\n";
             // น้ำหนักอยู่ซ้ายสุด / ราคาอยู่ตรงกลาง (ไม่มีคำว่าบาท) / ยอดรวมอยู่ขวาสุด (ไม่มีคำว่าบาท)
             t += padColLeft(i.net.toFixed(2), colWidth)
                + padColCenter(i.price.toFixed(2), colWidth)
@@ -2490,14 +2515,15 @@
         t += "\x1B\x61\x00";
         t += "\n\n"; // เว้นบรรทัดท้ายให้ฉีกกระดาษได้พอดี
 
-        return tightLines ? relaxBelowVowelLines(t) : t;
+        return tightLines ? relaxBelowVowelLines(t, "\x1B\x33\x22") : t;
     }
 
     // บรรทัดที่มีสระล่าง (ุ ู ฺ) ใช้ระยะบรรทัดปกติ (ESC 2) แล้วค่อยกลับไปบีบบรรทัดต่อ
     // เพราะใบเสร็จจริงพิมพ์ "ขอบคุณ" ออกมาเป็น "ขอบคณ" ตอนบีบบรรทัด (สระล่างโดนตัด)
-    function relaxBelowVowelLines(text) {
+    function relaxBelowVowelLines(text, gap) {
+        gap = gap || '\x1B\x33\x1A';
         return text.split('\n').map(function (line) {
-            return /[\u0E38\u0E39\u0E3A]/.test(line) ? '\x1B\x32' + line + '\n\x1B\x33\x1A' : line + '\n';
+            return /[\u0E38\u0E39\u0E3A]/.test(line) ? '\x1B\x32' + line + '\n' + gap : line + '\n';
         }).join('').replace(/\n$/, '');
     }
 
@@ -4008,7 +4034,7 @@
 
     function saveProduct() {
         const editId = document.getElementById('editingProdId').value.trim();
-        const name = document.getElementById('newProdName').value.trim();
+        const name = fixThaiTyping(document.getElementById('newProdName').value.trim());
         const priceInput = document.getElementById('newProdPrice').value;
         const price = parseFloat(priceInput);
         const imgInput = document.getElementById('newProdImg').value.trim();
@@ -5090,7 +5116,11 @@
         function refreshUI(c) {
             try {
                 if (c.products) {
+                    // วาดสินค้าใหม่โดยคงตำแหน่งเลื่อนของกล่องสินค้าไว้ ไม่ให้เด้งกลับขึ้นบน
+                    const grid = document.getElementById('productGrid');
+                    const gy = grid ? grid.scrollTop : 0;
                     renderProducts();
+                    if (grid) grid.scrollTop = gy;
                     if (document.getElementById('productsSection').style.display !== 'none') renderManagerProducts();
                     if (currentProduct) {
                         const p = (window.productList || []).find(x => x.id === currentProduct.id);
@@ -5222,7 +5252,9 @@
                 var r = el.getBoundingClientRect();
                 var offTop = vv ? vv.offsetTop : 0;
                 var delta = (r.top - offTop) - Math.max(12, (visH - r.height) / 2);
-                if (Math.abs(delta) > 8) window.scrollBy(0, delta);
+                if (Math.abs(delta) > 8) {
+                    try { window.scrollBy({ top: delta, behavior: 'smooth' }); } catch (x) { window.scrollBy(0, delta); }
+                }
             }, 320);
         });
         document.addEventListener('focusout', function () {
@@ -5231,10 +5263,17 @@
         });
         // ช่วยอีกชั้น: ถ้าจอที่มองเห็นเตี้ยลงมาก (แป้นพิมพ์ขึ้น) ถือว่ากำลังพิมพ์
         if (window.visualViewport) {
+            var vvQueued = false;
             window.visualViewport.addEventListener('resize', function () {
-                var open = window.visualViewport.height * (window.visualViewport.scale || 1) < window.innerHeight * 0.78;
-                if (open) setKb(true);
-                else if (!isTypingField(document.activeElement)) setKb(false);
+                if (vvQueued) return;
+                vvQueued = true;
+                requestAnimationFrame(function () {
+                    vvQueued = false;
+                    var open = window.visualViewport.height * (window.visualViewport.scale || 1) < window.innerHeight * 0.78;
+                    var now = document.body.classList.contains('kb-open');
+                    if (open && !now) setKb(true);
+                    else if (!open && now && !isTypingField(document.activeElement)) setKb(false);
+                });
             });
         }
     })();
@@ -5346,8 +5385,8 @@
             else if (st.lastError) { cls = 's-err'; text = 'ซิงค์มีปัญหา'; }
             else { cls = 's-ok'; text = 'ซิงค์แล้ว'; }
         }
-        b.className = 'cash-badge ' + cls;
-        t.textContent = text;
+        if (b.className !== 'cash-badge ' + cls) b.className = 'cash-badge ' + cls;
+        if (t.textContent !== text) t.textContent = text;
         if (document.getElementById('syncModal').style.display === 'flex') renderSyncModal();
     }
     function setSyncMsg(text, kind) {
